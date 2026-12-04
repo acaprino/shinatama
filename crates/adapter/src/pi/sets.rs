@@ -139,6 +139,8 @@ mod tests {
     use super::*;
     use crate::sets::{SET_SCHEMA_VERSION, SetEntry};
 
+    // Windows paths (a drive letter, backslashes): run on Windows only.
+    #[cfg(windows)]
     #[test]
     fn pilot_wires_its_extension_and_skills_in_fixed_order() {
         let args = plan_pilot(Path::new(
@@ -178,6 +180,8 @@ mod tests {
         }
     }
 
+    // Windows paths (a drive letter, backslashes): run on Windows only.
+    #[cfg(windows)]
     #[test]
     fn two_instances_with_different_sets_share_no_resource() {
         let first_root = Path::new(r"C:\Data Zoë\agents\pi\instances\i_aaaaaaaaaaaa");
@@ -242,6 +246,8 @@ mod tests {
         );
     }
 
+    // Windows paths (a drive letter, backslashes): run on Windows only.
+    #[cfg(windows)]
     #[test]
     fn user_skill_folders_mcp_and_mismatches_are_refused() {
         let root = Path::new(r"C:\Data\agents\pi\instances\i_aaaaaaaaaaaa");

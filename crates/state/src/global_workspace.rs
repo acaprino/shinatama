@@ -185,7 +185,8 @@ impl Database {
     }
 }
 
-#[cfg(test)]
+// A storage location exists on Windows only (UnsupportedVolume elsewhere).
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
     use crate::{

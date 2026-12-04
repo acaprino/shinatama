@@ -1,8 +1,11 @@
-name: Verify Windows
+name: Verify
 
 # Every push to develop, every pull request into develop, and by hand. The release pull request (develop into main) is
 # not run: it is the commit the push to develop has just verified, and the release workflow builds and publishes
 # without running the tests again. Nothing waits for it: main has no required check.
+# Minimal in time and cost (AGENTS.md, "Verify on develop is minimal"): scripts/verify.ps1 runs on Linux every check
+# that runs there, and on Windows only clippy, for the crates that compile only there. No browser, no window, no build
+# of the program: the release builds it.
 on:
   push:
     branches: [develop]
@@ -14,24 +17,24 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-windows-${{ github.workflow }}-${{ github.ref }}
+  group: verify-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CARGO_TERM_COLOR: always
+  # No incremental state and no debug information: the cached target stays smaller, and the same for the same inputs.
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+
 jobs:
-  windows:
-    name: Build and verify Windows x64
-    runs-on: windows-2025
-    # Every check runs even after one fails (scripts/verify.ps1), and a run with no cargo cache compiles the workspace
-    # from nothing.
-    timeout-minutes: 150
+  checks:
+    name: Checks (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         shell: pwsh
-    env:
-      CARGO_TERM_COLOR: always
-      # No incremental state: the cached target stays smaller, and the same for the same inputs.
-      CARGO_INCREMENTAL: '0'
-
     steps:
       # Full history is required to validate real commit SHAs in progress.json.
       - name: Check out sources
@@ -56,58 +59,59 @@ jobs:
       - name: Set up pinned Rust toolchain
         run: rustup show active-toolchain
 
-      # Only the compiled dependencies are kept between runs, of the debug and the release profile, never this workspace's
-      # own crates or programs: a failed build leaves nothing of an earlier commit to upload. The key leaves out the versions
-      # of the workspace's own crates, so a release does not start a new cache; a run that fails saves it too.
       - name: Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          shared-key: verify
           cache-on-failure: true
 
-      # The session helper's release build with the quick profile the release workflow uses off main (release-desktop.yml):
-      # the whole program is not optimized again at every link, and the cached dependencies stay finished code.
-      - name: Run the shared local and CI verification entrypoint
-        env:
-          CARGO_PROFILE_RELEASE_LTO: 'false'
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
-        run: ./scripts/verify.ps1 -TimeoutMinutes 140
+      - name: Run the checks
+        run: ./scripts/verify.ps1 -TimeoutMinutes 40
 
-      # Deliberate allowlist: never upload WebView profiles, app settings or the application's logs.
       # .verification/logs holds the whole output of each check (the run's log shows only the end of a failed one).
-      - name: Upload verification reports and synthetic screenshots
+      - name: Upload the verification report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-linux-${{ github.sha }}
+          path: |
+            .verification/verification.json
+            .verification/logs/*.log
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    name: Clippy (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Rust toolchain
+        run: rustup show active-toolchain
+
+      - name: Rust dependencies
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+
+      - name: Run clippy
+        run: ./scripts/verify.ps1 -TimeoutMinutes 40
+
+      - name: Upload the verification report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verification-windows-${{ github.sha }}
           path: |
             .verification/verification.json
-            .verification/dependencies.json
             .verification/logs/*.log
-            .prototype-evidence/desktop-terminals.png
-            .prototype-evidence/projects-picker.png
-            .prototype-evidence/project-catalog.json
-            .prototype-evidence/new-project.json
-            .prototype-evidence/launch-preflight.json
-            .prototype-evidence/resources-observer.json
-            .prototype-evidence/maintenance.json
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
-
-      # Uploaded whenever it was built: the verification report beside it says which checks passed.
-      - name: Upload embedded prototype executable
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: shinatama-prototype-debug-windows-x64-${{ github.sha }}
-          path: |
-            target/debug/shinatama-desktop.exe
-            target/debug/shinatama.exe
-            target/debug/shinatama-session-helper.exe
-            target/release/shinatama-session-helper.exe
-            THIRD_PARTY_NOTICES.md
-            .verification/THIRD_PARTY_LICENSES.txt
-          include-hidden-files: true
-          if-no-files-found: warn
-          retention-days: 7

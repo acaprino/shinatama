@@ -28,6 +28,18 @@
   `imago-shell` and its commit), commits them to `develop` and starts the checks `.github/suite.json` names. A lockfile
   is never refreshed by an install on the owner's computer.
 
+## Verify on develop is minimal (the owner's rule, 2026-12-04)
+
+- Verify on develop is minimal in time, resources and cost. `.github/workflows/verify.yml` runs `scripts/verify.ps1` in
+  two jobs. On `ubuntu-latest`: the plan, the runner's own probes, the Python and TypeScript unit tests, the type check,
+  `imago-check`, `sigrid-check`, `cargo fmt --check` and the Rust tests of every crate that compiles on Linux (all but
+  `shinatama-engine`, the CLI and the desktop; a test that needs Windows is `#[cfg(windows)]`). On `windows-latest`:
+  only `cargo clippy` on the whole workspace, for the code that compiles only there.
+- Nothing heavy runs on develop: no browser, no window, no build of the program. The release builds it, and before the
+  build checks the Windows dependency inventory (`python scripts/dependencies.py check`, in `.github/release.json`).
+  The native probes (`apps/desktop/tests/native`) are run by hand on a debug build: the release exe has no WebView2
+  debugging port. The page smokes on the mocked commands were removed.
+
 ## Where the no-build rules apply (the owner, 2026-11-25)
 
 - The two rules below ("Rust is built and tested on GitHub only" and "Nothing is compiled on this machine") are for the

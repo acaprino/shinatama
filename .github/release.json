@@ -31,5 +31,10 @@
   ],
   "prepare": [
     "pwsh -NoProfile -File sidecar/fetch-runtime.ps1"
+  ],
+  "build": [
+    "npm ci --no-audit --no-fund",
+    "python scripts/dependencies.py check",
+    "build-release.bat --no-install"
   ]
 }

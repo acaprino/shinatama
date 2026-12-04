@@ -1,5 +1,5 @@
 // The answers of the browser for the attention widget (widget/attention.ts). A test sets the notice with `setNotice` and says
-// `emit('attention-changed')`, as Rust does when its feed changes (smoke: tests/widget.smoke.mjs).
+// `emit('attention-changed')`, as Rust does when its feed changes.
 import type { AttentionNotice } from '../attention-model.ts';
 import type { Answers } from './index.ts';
 

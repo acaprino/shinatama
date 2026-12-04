@@ -20,7 +20,7 @@ is its screens, made of Sigrid's parts, and the controllers that hold its data. 
 | `src/screens/<area>/index.tsx` | One folder per area; the area's agent owns the folder |
 | `src/*-model.ts`, `workspace-model.ts`, `session-*.ts`... | Pure models, with their tests in `tests/` |
 | `src/mock/` | What the browser answers instead of Rust (development only), one file per area |
-| `tests/` | The tests: the models and the controllers (`*.test.ts`, run by `npm test`), the smokes of the page on the mocked commands (`*.smoke.mjs`, one per area and `app.smoke.mjs`, with `smoke-lib.mjs`), and `native/`, the probes of the built exe (Windows only) |
+| `tests/` | The tests: the models and the controllers (`*.test.ts`, run by `npm test`), and `native/`, the probes of the built exe (Windows only, run by hand) |
 
 ## Controllers
 
@@ -74,17 +74,11 @@ destroyed with it and built again the next time an alert needs it.
 
 - `npm test` runs the model tests and the controller tests (`tests/controllers.test.ts` and the others drive the real controllers on `tests/fake-host.ts`, a
   table of answers in place of Rust).
-- The smokes of the page (`npm run test:workspace`, `:inspector`, `:sessions`, `:team`, `:settings`, `:dialogs`, `:widget`, `:browser` and `:app`) run the window's
-  page on Vite with `src/mock/` answering for Rust and drive it by roles and names, never a class. `tests/smoke-lib.mjs` is what they share: the browser (Playwright's
-  Chromium here; Edge on the Windows runner, by `SHINATAMA_BROWSER_CHANNEL=msedge`, so that no step downloads one), the dev server, and what a page may say: every
-  console error and warning is a failure (but Chromium's own scheduler noise). `app.smoke.mjs` is the one between the areas: the
-  three views (title, status strip, Ctrl+F), the palette, a new session from the palette to its terminal, the terminals alive across the views, a file opened in a pane,
-  the theme, the zoom and the glass (which only a window of its own has), and the frame at 340, 620, 1000 and 1440 in both schemes.
 - `tests/native/` holds the probes of the built exe (Windows only, driven over the WebView2 debugging port; `native/lib.mjs` starts the app on a private data folder):
-  `window`, `threads`, `files`, `projects` and `settings` run in `scripts/verify.ps1` inside the contained test job (`workspace` is left out: the terminal fills its pane now and it runs, but on the runner a press on a printed path opens no browser tab and the PowerShell tab of a `shell_open` shell is not back after a kill; whether the app or the probe is wrong is not known); `sessions`, `picker`, `browser`,
+  `window`, `threads`, `files`, `projects`, `settings`, `workspace`, `sessions`, `picker`, `browser`,
   `attention`, `interactive-limits`, `model-provider` and the agent proofs (`claude-resume*`, `codex-*`, `forced-crash-recovery`, which start a real agent against a
-  synthetic provider) are run by hand. They were written against roles in a cloud session without Windows and have not been run there.
-- `scripts/verify.ps1` runs all of it, after `imago-check` and `sigrid-check`.
+  synthetic provider) are run by hand, on a debug build: the release exe has no debugging port. They were written against roles in a cloud session without Windows and have not been run there.
+- `scripts/verify.ps1` is Verify on develop: `npm test`, the type check, `imago-check` and `sigrid-check` on Linux, with the Rust tests; clippy on Windows.
 
 ## The attention widget
 
@@ -93,7 +87,7 @@ destroyed with it and built again the next time an alert needs it.
 screen (a Sigrid `Card`: portrait in an `Avatar`, the kind in a `Text` tone, the title, the words, "Apri sessione" or "Apri Shinatama" and
 "Chiudi avviso"), `src/widget/attention.ts` its store and `src/attention-model.ts` the pure part (kinds, words, the portrait's expression).
 The text stays Italian. It asks Rust for `attention_current`, `attention_open` and `attention_dismiss` through `settingsApi` and listens to
-`attention-changed`; Escape closes the notice. Proved by `npm run test:widget` (mock, roles) and `tests/attention-native.mjs` (Windows).
+`attention-changed`; Escape closes the notice. Proved by `npm test` (`attention.test.ts`) and `tests/native/attention.mjs` (Windows, by hand).
 
 Imago's `startApp` is written for the one main window. In a second window it calls the shell's plugin (`kept_theme`, `kept_glass`,
 `ready`), which refuses a window that is not `imago-shell`'s (console warnings), and it paints an opaque ground over the transparent
@@ -115,8 +109,8 @@ person's input in batches (`browser-input.ts` maps it), the size and whether the
 channel, `api/browser.ts`) to the surface. The tab renderer names the tab with `app.browser.label(viewId)` and closes it with
 `app.browser.close(viewId)`; the Files inspector opens a document with `app.browser.open({ file })`.
 
-The page is drawn by Sigrid's `FrameSurface` (6.13.0), which `surface.tsx` wires to `app.browser`. Proved by `npm run test:browser` (mock, roles, in
-`tests/harness/browser.html`) and `tests/browser-native.mjs` (Windows).
+The page is drawn by Sigrid's `FrameSurface` (6.13.0), which `surface.tsx` wires to `app.browser`. Proved by `npm test` (`browser.test.ts`,
+`browser-input.test.ts`) and `tests/native/browser.mjs` (Windows, by hand).
 
 ## The workspace
 
@@ -141,8 +135,7 @@ A terminal is in `ownKeysIn` (`main.tsx`): the shell runs no key of a command in
 In development the browser shows a populated workspace: `src/mock/workspace.ts` is the saved layout (three panes), `mock/terminals.ts` four terminals
 with output (typing `flood` in the shell prints 2500 lines, for the history), `mock/threads.ts` the projects' threads, their sessions and a room that
 talks. The page storage starts with the threads that were on. Proved by `npm test` (`workspace.test.ts`, `thread-sidebar.test.ts`,
-`terminal-*.test.ts`, `workspace-keys.test.ts`, `thread-chat-model.test.ts`) and `npm run test:workspace` (roles, both schemes, the widths where the
-frame changes). What only a real window proves: the native drop of files, WebView2's paste of images, Snap Layouts, the first frame.
+`terminal-*.test.ts`, `workspace-keys.test.ts`, `thread-chat-model.test.ts`). What only a real window proves: the native drop of files, WebView2's paste of images, Snap Layouts, the first frame.
 
 `Terminal` fills its box and `Cluster` takes `fill` (Sigrid 6.13.0).
 
