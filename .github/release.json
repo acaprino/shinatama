@@ -30,11 +30,29 @@
     "shinatama-xiox"
   ],
   "prepare": [
-    "pwsh -NoProfile -File sidecar/fetch-runtime.ps1"
-  ],
-  "build": [
+    "pwsh -NoProfile -File sidecar/fetch-runtime.ps1",
     "npm ci --no-audit --no-fund",
-    "python scripts/dependencies.py check",
-    "build-release.bat --no-install"
-  ]
+    "python scripts/dependencies.py check"
+  ],
+  "npm": ".",
+  "build": [
+    "npm run build",
+    "cargo build --release --locked -p shinatama-desktop --features custom-protocol",
+    "cargo build --release --locked -p shinatama-engine --features session-reader --bins",
+    "cargo build --release --locked -p shinatama-terminal --bins",
+    "cargo build --release --locked -p shinatama-cli",
+    "cargo build --release --locked -p shinatama-mukade",
+    "pwsh -NoProfile -File scripts/release-folder.ps1",
+    "pwsh -NoProfile -File scripts/fetch-release.ps1 -Pin scripts/mukade-pin.json -Destination release/mukade",
+    "pwsh -NoProfile -File scripts/fetch-release.ps1 -Pin scripts/xiox-pin.json -Destination release/xiox",
+    "pwsh -NoProfile -File scripts/fetch-release.ps1 -Pin scripts/mpilot-pin.json -Destination release/mpilot",
+    "if exist scripts\\muro-pin.json pwsh -NoProfile -File scripts/fetch-release.ps1 -Pin scripts/muro-pin.json -Destination release/muro"
+  ],
+  "release": [
+    "target/release/shinatama.exe -> cli/",
+    "target/release/shinatama-session-helper.exe -> cli/",
+    "target/release/mukade.exe -> mukade/",
+    "scripts/mpilot-pin.json -> mpilot/"
+  ],
+  "exe": "Shinatama.exe"
 }

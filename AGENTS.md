@@ -9,8 +9,8 @@
   no push, no squash, no rebase (the ruleset on `main`).
 - A push to `develop` builds no program. Started by hand on `develop` (`gh workflow run release.yml --ref develop`, or
   "Run workflow" on GitHub), `.github/workflows/release.yml` (with `release-plan.yml`, `release-desktop.yml` and
-  `release-publish.yml` beside it) builds it with the release build (`build-release.bat` on Windows: the installer
-  of `release\installer\` and one portable zip with all of `release\` in a folder, no program loose), the version
+  `release-publish.yml` beside it) builds it with the release build of the suite (`.github/scripts/build.mjs`, from what
+  `.github/release.json` says, on Windows: the installer of `release\installer\` and one portable zip with all of `release\` in a folder, no program loose), the version
   the files hold and a quick profile (`lto = false`, `codegen-units = 16`: only Shinatama's own crates are compiled and
   linked), and publishes it as the pre-release `dev-<commit>`; the ten newest are kept. It is a program to try, not
   the optimized one.
