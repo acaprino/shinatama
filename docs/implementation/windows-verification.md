@@ -6,14 +6,14 @@ Eseguire dalla radice:
 pwsh -NoProfile -File scripts/verify.ps1
 ```
 
-Equivalente: `npm run verify`. Lo stesso script e usato da GitHub Actions (`.github/workflows/verify.yml`), in due
-job: su Linux tutti i controlli che girano lì, su Windows solo clippy. Windows x64 resta l'unico target del prodotto;
+Equivalente: `npm run verify`. Lo stesso script e usato da GitHub Actions (`.github/workflows/verify.yml`, lo stesso file in ogni app della
+suite), nei due job di `.github/verify.json`: su Linux tutti i controlli che girano lì, su Windows solo clippy. Windows x64 resta l'unico target del prodotto;
 macOS/Linux e Daodan restano rinviati.
 
 ## Prerequisiti
 
-PowerShell 7 e rustup con la toolchain fissata in `rust-toolchain.toml`; su Linux anche Python 3.13 e Node dalla
-`.node-version`. La prima esecuzione ripristina le dipendenze esatte di npm/Cargo: servono le normali connessioni ai
+PowerShell 7 e rustup con la toolchain fissata in `rust-toolchain.toml`; su Linux anche Python 3.13 e Node con la
+versione maggiore di `.node-version` (24, quella con cui costruisce la release). La prima esecuzione ripristina le dipendenze esatte di npm/Cargo: servono le normali connessioni ai
 registri. Nessun browser viene scaricato.
 
 ## Controlli
@@ -45,7 +45,7 @@ del runner coprono errore, timeout singolo/globale e output eccessivo.
 
 `verification.json` registra versioni, stato/durata/exit code, commit sorgente e
 modifiche locali. Ogni job carica solo `.verification/verification.json` e i log
-dei controlli in `.verification/logs`.
+dei controlli in `.verification/logs` (gli artefatti `verification-linux` e `verification-windows`).
 
 Nessun profilo WebView, cronologia, impostazione personale, dump ambiente o log
 generico e incluso negli artefatti. La CI usa `contents: read`, checkout senza

@@ -83,8 +83,9 @@ try {
         Invoke-Verification 'rust-clippy' 'cargo' @('clippy', '--locked', '--workspace', '--all-targets', '--features', 'custom-protocol', '--', '-D', 'warnings') -TimeoutSeconds 3600
     } else {
         $nodeVersion = (& node --version).Trim()
-        $expectedNode = 'v' + (Get-Content -LiteralPath '.node-version' -Raw).Trim()
-        if ($nodeVersion -ne $expectedNode) { throw "Expected Node $expectedNode, found $nodeVersion" }
+        # The major of .node-version, the Node the release builds with (node-version 24 of the suite's workflows).
+        $expectedNode = 'v' + ((Get-Content -LiteralPath '.node-version' -Raw).Trim() -split '\.')[0] + '.'
+        if (-not $nodeVersion.StartsWith($expectedNode)) { throw "Expected Node ${expectedNode}x, found $nodeVersion" }
         $report.tools.node = $nodeVersion
         $report.tools.npm = (& npm --version).Trim()
         $report.tools.python = (& python --version).Trim()

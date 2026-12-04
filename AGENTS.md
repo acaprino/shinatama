@@ -30,9 +30,9 @@
 
 ## Verify on develop is minimal (the owner's rule, 2026-12-04)
 
-- Verify on develop is minimal in time, resources and cost. `.github/workflows/verify.yml` runs `scripts/verify.ps1` in
-  two jobs. On `ubuntu-latest`: the plan, the runner's own probes, the Python and TypeScript unit tests, the type check,
-  `imago-check`, `sigrid-check`, `cargo fmt --check` and the Rust tests of every crate that compiles on Linux (all but
+- Verify on develop is minimal in time, resources and cost. `.github/workflows/verify.yml`, the suite's one file, runs
+  `scripts/verify.ps1` in the two jobs of `.github/verify.json`. On `ubuntu-latest`: the plan, the runner's own probes,
+  the Python and TypeScript unit tests, the type check, `imago-check`, `sigrid-check`, `cargo fmt --check` and the Rust tests of every crate that compiles on Linux (all but
   `shinatama-engine`, the CLI and the desktop; a test that needs Windows is `#[cfg(windows)]`). On `windows-latest`:
   only `cargo clippy` on the whole workspace, for the code that compiles only there.
 - Nothing heavy runs on develop: no browser, no window, no build of the program. The release builds it, and before the
