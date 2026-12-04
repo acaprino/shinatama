@@ -223,13 +223,14 @@ rem Each subroutine returns 0 when done; errors go to :sub_fail. The working fol
 set "STAGE="
 echo     frontend
 call npm run build || goto :sub_fail
-echo     native ^(desktop, hook, terminal-helper; session-helper in release^)
-cargo build --locked -p shinatama-desktop --features custom-protocol || goto :sub_fail
-cargo build --locked -p shinatama-engine --features session-reader --bins || goto :sub_fail
-rem The session helper of a package is a release build (ADR-0053 v2, INV-006).
-cargo build --release --locked -p shinatama-engine --features session-reader --bin shinatama-session-helper || goto :sub_fail
-cargo build --locked -p shinatama-terminal --bins || goto :sub_fail
-cargo build --locked -p shinatama-cli || goto :sub_fail
+echo     native ^(desktop, hook, session-helper, terminal-helper, cli; release profile^)
+rem Every shipped program is a release build, with the [profile.release] of Cargo.toml (on main; elsewhere the
+rem release workflow sets the quick profile). The session helper reads large sessions under a time limit
+rem (ADR-0053 v2, INV-006). One cargo call per package, so features are not unified across them.
+cargo build --release --locked -p shinatama-desktop --features custom-protocol || goto :sub_fail
+cargo build --release --locked -p shinatama-engine --features session-reader --bins || goto :sub_fail
+cargo build --release --locked -p shinatama-terminal --bins || goto :sub_fail
+cargo build --release --locked -p shinatama-cli || goto :sub_fail
 echo     mukade.exe ^(embedded: chat service, hooks and session CLI^)
 rem mukade.exe is Shinatama's own program (crates/mukade): Mukade's command line from the revision
 rem pinned in Cargo.toml plus Shinatama's `shinatama-kit` command, so it is built here, not
@@ -255,7 +256,7 @@ pwsh -NoProfile -Command "$p='%RELEASE%\AVVIO.md'; (Get-Content -Raw -LiteralPat
 rem The command line (shinatama.exe) lives in cli\ so it never collides with Shinatama.exe;
 rem it needs the session helper beside it for sessions/find/export.
 mkdir "%RELEASE%\cli" || goto :sub_fail
-copy /y "target\debug\shinatama.exe" "%RELEASE%\cli\shinatama.exe" >nul || (echo [ERROR] could not copy the CLI. & goto :sub_fail)
+copy /y "target\release\shinatama.exe" "%RELEASE%\cli\shinatama.exe" >nul || (echo [ERROR] could not copy the CLI. & goto :sub_fail)
 copy /y "target\release\shinatama-session-helper.exe" "%RELEASE%\cli\shinatama-session-helper.exe" >nul || (echo [ERROR] could not copy the CLI session helper. & goto :sub_fail)
 
 echo     mukade\ ^(Shinatama's mukade.exe; the terminal browser of the pinned Mukade release^)

@@ -104,7 +104,12 @@ jobs:
         run: |
           Remove-Item target/debug/shinatama-desktop.exe, target/debug/shinatama.exe, target/debug/shinatama-session-helper.exe, target/release/shinatama-session-helper.exe -Force -ErrorAction SilentlyContinue
 
+      # The session helper's release build with the quick profile the release workflow uses off main (release-desktop.yml):
+      # the whole program is not optimized again at every link, and the cached dependencies stay finished code.
       - name: Run the shared local and CI verification entrypoint
+        env:
+          CARGO_PROFILE_RELEASE_LTO: 'false'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
         run: ./scripts/verify.ps1 -TimeoutMinutes 140
 
       # Deliberate allowlist: never upload WebView profiles, app settings or the application's logs.

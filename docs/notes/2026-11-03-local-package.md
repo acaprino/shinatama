@@ -7,11 +7,10 @@ pwsh -NoProfile -File scripts/package-local.ps1
 pwsh -NoProfile -File scripts/package-local.ps1 -Verify -Package 'D:\Projects\shinatama\.verification\portable\UUID-STAMPATO'
 ```
 
-Il comando usa esclusivamente le build già presenti: `target/debug` per desktop,
-helper terminale e helper hook, `target/release` per l'helper sessioni
-(`cargo build --release --locked -p shinatama-engine --features session-reader --bin shinatama-session-helper`;
-l'helper di un pacchetto è sempre una build release, ADR-0053 v2). Il desktop deve avere il sottosistema Windows
-GUI. Non compila, scarica, ripristina dipendenze, esegue Node o avvia l'app.
+Il comando usa esclusivamente le build già presenti, tutte release in `target/release`: desktop,
+helper terminale, helper hook e helper sessioni, come le costruisce `build-release.bat` (`cargo build --release`, con il
+`[profile.release]` di `Cargo.toml`; l'helper sessioni deve leggere entro il suo limite di tempo, ADR-0053 v2). Il desktop
+deve avere il sottosistema Windows GUI. Non compila, scarica, ripristina dipendenze, esegue Node o avvia l'app.
 WebView2 deve essere già disponibile su Windows: il pacchetto non lo installa.
 
 Ogni esecuzione crea una nuova cartella UUID sotto `.verification/portable`;
@@ -32,14 +31,14 @@ il catalogo Codex e le licenze MIT. `plugins.lock.json` fissa le revisioni
 upstream e i digest dei file. Il packager verifica i digest in copia e lega
 il lock alla ricevuta di staging. L'app li attiva a ogni avvio di sessione (Claude `--plugin-dir`; Codex cache privata più `-c`; Pi `-e` e `--skill`; OpenCode shim nella config privata). Vedi [Plugin inclusi](../../AVVIO.md#plugin-inclusi).
 
-`package-manifest.json` registra commit corrente, modalità di build (`existing-target-debug+release-session-helper`: debug, salvo l'helper sessioni in release) e hash dei file.
+`package-manifest.json` registra commit corrente, modalità di build (`existing-target-release`: tutti gli eseguibili dalla build release) e hash dei file.
 Non attribuisce automaticamente quel commit ai binari già compilati. La ricevuta
 separata `UUID.receipt.json` resta nella cartella di staging del progetto e lega
 il digest del manifest: `-Verify` rifiuta file mancanti, aggiunti o modificati e un
 manifest manomesso. Non modificare o eliminare questa ricevuta per verificare lo stage.
 
 La licenza completa del publisher è una verifica statica; non equivale a una
-revisione legale o alla firma della distribuzione. Questo è un pacchetto debug
+revisione legale o alla firma della distribuzione. Questo è un pacchetto
 locale, non il superamento dei gate pubblici di rilascio/X3.
 
 ## Verifica locale eseguita
