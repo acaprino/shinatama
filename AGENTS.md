@@ -22,6 +22,11 @@
   GitHub Release, with the `CHANGELOG.md` section as its notes. Nothing is committed to `main`. A published version
   is never replaced and its tag never moves; nothing is published when the build fails.
 - Never create a tag or a release by hand, and never change a version except with `release.mjs bump` on `develop`.
+- A release of Sigrid or Imago reaches `develop` through `.github/workflows/suite.yml` (the same file in Imago, Mukade,
+  Xiox, Muro, Daodan, Chrysalis and Shinatama, with `.github/scripts/suite.mjs`): every day, or with `gh workflow run
+  suite.yml`, it moves the pins to their latest releases (the tarball addresses and their lockfile entries, the tag of
+  `imago-shell` and its commit), commits them to `develop` and starts the checks `.github/suite.json` names. A lockfile
+  is never refreshed by an install on the owner's computer.
 
 ## Where the no-build rules apply (the owner, 2026-11-25)
 
