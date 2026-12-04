@@ -6,11 +6,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-const STARTED: &str = r#"{"schema":1,"event":"started","time":"2026-11-13T20:30:52.871Z","project":{"root":"C:\\w\\sampleapp","name":"sampleapp","isRepo":true,"origin":null,"worktrees":["C:\\w\\sampleapp-feature"]},"params":{"growThreshold":2147483648,"worktreeThreshold":3},"totals":{"byCategory":{"builds":3145772},"items":2,"recommendedBytes":3145944}}"#;
-const CHANGED: &str = r#"{"schema":1,"event":"changed","time":"2026-11-13T20:30:22.707Z","added":[{"key":"c:\\w\\sampleapp-spike1","category":"worktrees","path":"C:\\w\\sampleapp-spike1","bytes":171,"level":"recommended","blocked":[],"why":{"type":"linked-worktree","branch":"spike1","head":"f0aa"},"target":{"type":"worktree","repo":"C:\\w\\sampleapp"},"new":true,"firstSeenMs":1794601822706,"measuredAtMs":1794601822706,"bytesPartial":false},{"key":"c:\\w\\sampleapp-bench","category":"named","path":"C:\\w\\sampleapp-bench","bytes":0,"level":"caution","blocked":[],"why":{"type":"name-only"},"target":{"type":"dir","kind":"project-folder"},"provenance":null,"new":true,"firstSeenMs":1794601822706,"measuredAtMs":1794601822706,"bytesPartial":false},{"key":"c:\\w\\sampleapp-copy","category":"copies","path":"C:\\w\\sampleapp-copy","bytes":4096,"level":"caution","blocked":["unsaved-work"],"why":{"type":"same-repository","sharedRootCommit":true,"sameOrigin":true,"hasOwnWork":true},"target":{"type":"dir","kind":"project-folder"},"new":true,"firstSeenMs":1794601822706,"measuredAtMs":null,"bytesPartial":true}],"removed":[],"growthBytes":2097494}"#;
-const ATTENTION: &str = r#"{"schema":1,"event":"attention","time":"2026-11-13T20:30:22.709Z","kind":"worktrees","value":4,"threshold":3,"cleanCommand":"xiox clean \"C:\\w\\sampleapp\" --include \"C:\\w\\sampleapp-spike1\""}"#;
-const REMOVED: &str = r#"{"schema":1,"event":"changed","time":"2026-11-13T20:30:32.967Z","added":[],"removed":["c:\\w\\sampleapp-spike1"],"growthBytes":2097323}"#;
-const REPORT: &str = r#"{"schema":1,"event":"report","time":"2026-11-13T20:31:00.000Z","project":{"root":"C:\\w\\sampleapp","name":"sampleapp","isRepo":true,"origin":null,"worktrees":[]},"items":[{"key":"c:\\w\\sampleapp\\target","category":"builds","path":"C:\\w\\sampleapp\\target","bytes":3145772,"level":"recommended","blocked":[],"why":{"type":"catalog-folder","labelEn":"Rust build"},"target":{"type":"dir","kind":"rust-target"},"new":false,"firstSeenMs":1,"measuredAtMs":2,"bytesPartial":false},{"key":"session:claude:abc","category":"sessions","path":null,"bytes":null,"level":"optional","blocked":[],"why":{"type":"archived-session","agent":"claude","title":"Bench the parser"},"target":{"type":"session","agent":"claude","id":"abc"},"new":true,"firstSeenMs":5,"measuredAtMs":null,"bytesPartial":false},{"key":"c:\\users\\a\\scratch\\bench-1","category":"scratch","path":"C:\\Users\\a\\scratch\\bench-1","bytes":10,"level":"caution","blocked":[],"why":{"type":"session-folder","strength":"created","fromScript":false,"risks":[],"activity":"unknown"},"target":{"type":"dir","kind":"project-folder"},"provenance":{"strength":"created","lastActivityMs":6,"sessions":[{"agent":"codex","harness":"codex","store":"s","id":"019a-bench","strength":"created","listedCwd":false,"operations":[],"omitted":0,"failed":0,"gaps":false}]},"new":true,"firstSeenMs":6,"measuredAtMs":6,"bytesPartial":false}],"notes":[],"branches":[],"search":"bounded-walk","scannedAtMs":7,"elapsedMs":8,"totals":{"byCategory":{},"items":3,"recommendedBytes":0},"growthBytes":10,"attention":[],"stale":false,"cleanCommand":null,"cleanCommandTruncated":false,"startedAtMs":1794601865194,"checkedAtMs":1794601871137}"#;
+const STARTED: &str = r#"{"schema":2,"event":"started","time":"2026-11-13T20:30:52.871Z","project":{"root":"C:\\w\\sampleapp","name":"sampleapp","isRepo":true,"origin":null,"worktrees":["C:\\w\\sampleapp-feature"]},"params":{"growThreshold":2147483648,"worktreeThreshold":3},"totals":{"byCategory":{"builds":3145772},"items":2,"recommendedBytes":3145944}}"#;
+const CHANGED: &str = r#"{"schema":2,"event":"changed","time":"2026-11-13T20:30:22.707Z","added":[{"key":"c:\\w\\sampleapp-spike1","category":"worktrees","path":"C:\\w\\sampleapp-spike1","bytes":171,"level":"recommended","blocked":[],"why":{"type":"linked-worktree","branch":"spike1","head":"f0aa"},"target":{"type":"worktree","repo":"C:\\w\\sampleapp"},"new":true,"firstSeenMs":1794601822706,"measuredAtMs":1794601822706,"bytesPartial":false},{"key":"c:\\w\\sampleapp-bench","category":"named","path":"C:\\w\\sampleapp-bench","bytes":0,"level":"caution","blocked":[],"why":{"type":"name-only"},"target":{"type":"dir","kind":"project-folder"},"provenance":null,"new":true,"firstSeenMs":1794601822706,"measuredAtMs":1794601822706,"bytesPartial":false},{"key":"c:\\w\\sampleapp-copy","category":"copies","path":"C:\\w\\sampleapp-copy","bytes":4096,"level":"caution","blocked":["unsaved-work"],"why":{"type":"same-repository","sharedRootCommit":true,"sameOrigin":true,"hasOwnWork":true},"target":{"type":"dir","kind":"project-folder"},"new":true,"firstSeenMs":1794601822706,"measuredAtMs":null,"bytesPartial":true}],"removed":[],"growthBytes":2097494}"#;
+const ATTENTION: &str = r#"{"schema":2,"event":"attention","time":"2026-11-13T20:30:22.709Z","kind":"worktrees","value":4,"threshold":3,"cleanCommand":"xiox clean \"C:\\w\\sampleapp\" --include \"C:\\w\\sampleapp-spike1\""}"#;
+const REMOVED: &str = r#"{"schema":2,"event":"changed","time":"2026-11-13T20:30:32.967Z","added":[],"removed":["c:\\w\\sampleapp-spike1"],"growthBytes":2097323}"#;
+const REPORT: &str = r#"{"schema":2,"event":"report","time":"2026-11-13T20:31:00.000Z","project":{"root":"C:\\w\\sampleapp","name":"sampleapp","isRepo":true,"origin":null,"worktrees":[]},"items":[{"key":"c:\\w\\sampleapp\\target","category":"builds","path":"C:\\w\\sampleapp\\target","bytes":3145772,"level":"recommended","blocked":[],"why":{"type":"catalog-folder","labelEn":"Rust build"},"target":{"type":"dir","kind":"rust-target"},"new":false,"firstSeenMs":1,"measuredAtMs":2,"bytesPartial":false},{"key":"session:claude:abc","category":"sessions","path":null,"bytes":null,"level":"optional","blocked":[],"why":{"type":"archived-session","agent":"claude","title":"Bench the parser"},"target":{"type":"session","agent":"claude","id":"abc"},"new":true,"firstSeenMs":5,"measuredAtMs":null,"bytesPartial":false},{"key":"c:\\users\\a\\scratch\\bench-1","category":"scratch","path":"C:\\Users\\a\\scratch\\bench-1","bytes":10,"level":"caution","blocked":[],"why":{"type":"session-folder","strength":"created","fromScript":false,"risks":[],"activity":"unknown"},"target":{"type":"dir","kind":"project-folder"},"provenance":{"strength":"created","lastActivityMs":6,"sessions":[{"agent":"codex","harness":"codex","store":"s","id":"019a-bench","strength":"created","listedCwd":false,"operations":[],"omitted":0,"failed":0,"gaps":false}]},"new":true,"firstSeenMs":6,"measuredAtMs":6,"bytesPartial":false}],"notes":[],"branches":[],"search":"bounded-walk","scannedAtMs":7,"elapsedMs":8,"totals":{"byCategory":{},"items":3,"recommendedBytes":0},"growthBytes":10,"attention":[],"stale":false,"cleanCommand":null,"cleanCommandTruncated":false,"startedAtMs":1794601865194,"checkedAtMs":1794601871137}"#;
 
 #[test]
 fn started_then_changed_keeps_only_what_appeared() {
@@ -136,24 +136,24 @@ fn a_report_replaces_the_picture() {
 fn errors_are_kept_and_unknown_lines_ignored() {
     let mut picture = Picture::default();
     let error =
-        r#"{"schema":1,"event":"error","time":"t","message":"check failed: path not found"}"#;
+        r#"{"schema":2,"event":"error","time":"t","message":"check failed: path not found"}"#;
     assert_eq!(picture.apply(error), Ok(Change::Error));
     assert_eq!(
         picture.message.as_deref(),
         Some("check failed: path not found")
     );
     assert_eq!(
-        picture.apply(r#"{"schema":1,"event":"later","time":"t"}"#),
+        picture.apply(r#"{"schema":2,"event":"later","time":"t"}"#),
         Ok(Change::Ignored)
     );
     assert_eq!(
-        picture.apply(r#"{"schema":2,"event":"report"}"#),
+        picture.apply(r#"{"schema":3,"event":"report"}"#),
         Ok(Change::Ignored)
     );
     assert!(picture.apply("not json").is_err());
     assert!(
         picture
-            .apply(r#"{"schema":1,"event":"changed","added":"no"}"#)
+            .apply(r#"{"schema":2,"event":"changed","added":"no"}"#)
             .is_err()
     );
 }
@@ -165,7 +165,7 @@ fn new_items_are_bounded() {
         .map(|n| format!(r#"{{"key":"k{n}","category":"named","path":"p{n}","level":"caution","why":{{"type":"name-only"}},"new":true}}"#))
         .collect();
     let line = format!(
-        r#"{{"schema":1,"event":"changed","added":[{}],"removed":[],"growthBytes":0}}"#,
+        r#"{{"schema":2,"event":"changed","added":[{}],"removed":[],"growthBytes":0}}"#,
         items.join(",")
     );
     assert!(

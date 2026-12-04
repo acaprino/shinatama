@@ -4,7 +4,7 @@
 #   pwsh -NoProfile -File scripts\fetch-release.ps1 -Pin scripts\xiox-pin.json -Destination release\xiox
 #
 # A program Shinatama ships without changing it comes from its release, not from a build of its
-# source: Xiox (scripts\xiox-pin.json) and the Mukade terminal browser (scripts\mukade-pin.json);
+# source: Xiox (scripts\xiox-pin.json) and the Mukade desktop app (scripts\mukade-pin.json);
 # so does the Marionette zip the app installs at its first start (scripts\marionette-pin.json).
 # The pin's `release` names the repository, the tag and each file with its SHA-256 (and, in
 # `bytes`, with its size where the pin gives one); a release

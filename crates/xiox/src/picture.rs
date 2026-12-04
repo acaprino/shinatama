@@ -1,4 +1,4 @@
-//! The observer's JSON lines (schema 1, `docs/xiox-observe.md` in Xiox) folded into one picture.
+//! The observer's JSON lines (schema 2, `docs/xiox-observe.md` in Xiox) folded into one picture.
 //!
 //! Only what appeared since the observer started is kept: the items of the first snapshot are
 //! the project as the person left it, not something a session made. A `report` is the source of
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const SCHEMA: u64 = 1;
+const SCHEMA: u64 = 2;
 /// New items kept. Every archived agent session is an item, so the listing is bounded.
 pub const MAX_NEW_ITEMS: usize = 200;
 
@@ -36,7 +36,7 @@ pub struct NewItem {
     pub bytes: Option<u64>,
     /// `bytes` is a lower bound: the folder was larger than Xiox's measuring caps.
     pub bytes_partial: bool,
-    /// `recommended`, `optional` or `caution`.
+    /// `recommended`, `optional`, `caution` or `danger`.
     pub level: String,
     /// Why it cannot be removed; empty when it can.
     pub blocked: Vec<String>,

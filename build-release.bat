@@ -1,6 +1,6 @@
 @echo off
 rem Shinatama: build Shinatama (+ its Mukade program), assemble the verified package in .\release with
-rem the Mukade terminal browser, Xiox and Marionette downloaded from their pinned GitHub releases,
+rem the Mukade desktop app, Xiox and Marionette downloaded from their pinned GitHub releases,
 rem install into D:\Software\Shinatama, clean what the build staged.
 rem
 rem   build-release.bat                   build, .\release, install, clean
@@ -259,10 +259,11 @@ mkdir "%RELEASE%\cli" || goto :sub_fail
 copy /y "target\release\shinatama.exe" "%RELEASE%\cli\shinatama.exe" >nul || (echo [ERROR] could not copy the CLI. & goto :sub_fail)
 copy /y "target\release\shinatama-session-helper.exe" "%RELEASE%\cli\shinatama-session-helper.exe" >nul || (echo [ERROR] could not copy the CLI session helper. & goto :sub_fail)
 
-echo     mukade\ ^(Shinatama's mukade.exe; the terminal browser of the pinned Mukade release^)
+echo     mukade\ ^(Shinatama's mukade.exe; the desktop app of the pinned Mukade release^)
 mkdir "%RELEASE%\mukade" || goto :sub_fail
 copy /y "target\release\mukade.exe" "%RELEASE%\mukade\mukade.exe" >nul || goto :sub_fail
-rem The terminal browser is Mukade's, unchanged: the pinned release's file (scripts\mukade-pin.json).
+rem The desktop app is Mukade's, unchanged: the pinned release's mukade-ui.exe (scripts\mukade-pin.json),
+rem which finds the mukade.exe beside it.
 pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\mukade-pin.json" -Destination "%RELEASE%\mukade" || goto :sub_fail
 
 echo     xiox\ ^(observer of what sessions leave: worktrees, copies, bench and backup folders^)
@@ -287,7 +288,7 @@ pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\muro-pin.json" -
 
 echo     %RELEASE%\Shinatama.exe
 echo     %RELEASE%\cli\shinatama.exe ^(sessions, find, export, forget, check-state, mcp^)
-echo     %RELEASE%\mukade\mukade.exe and mukade-tui.exe
+echo     %RELEASE%\mukade\mukade.exe and mukade-ui.exe
 echo     %RELEASE%\xiox\xiox.exe
 echo     %RELEASE%\marionette\ ^(marionette-pin.json and the zip it names^)
 exit /b 0

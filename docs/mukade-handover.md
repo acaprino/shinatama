@@ -380,6 +380,18 @@ the host member by `rejoin` and write as "From the user". Shinatama's recovery o
 `crates/mukade/tests/pin.rs` holds, and the digest of the exported source (379 files) was computed again the
 way `scripts/mukade-pin.ps1` does.
 
+## 8d. The pin advance to `8e1dd53` (2026-12-04)
+
+`8e1dd531079742dd9975cfc52f163e78ba1452c1`, Mukade `main` and tag `v0.0.1`: the suite's numbering
+started again from 0.0.1, Mukade's history was rewritten and the earlier pin (`8bd1636`, `v0.1.3`)
+no longer exists. The crate is now Apache-2.0. Mukade has no terminal browser any more: the release
+zip holds `mukade.exe` and the desktop app `mukade-ui.exe`, which `build-release.bat` now ships in
+`mukade\` beside Shinatama's own `mukade.exe` (the app runs the `mukade.exe` beside it). Every name
+Shinatama imports from the crate is still there. The manifest's tree, `Cargo.toml` digest, source
+digest and file count (447) come from `scripts/mukade-pin.ps1`, run against a clone of Mukade. The
+script now writes each Git object as it is: `git archive` applies the tree's eol attributes, and
+Mukade's `*.bat text eol=crlf` made the export differ from the reviewed objects.
+
 ## 9. Hermes Agent and DeepSeek Harness (requested 2026-10-31)
 
 Shinatama hosts six agents since 2026-10-31 ([functional design](functional-design.md), goal

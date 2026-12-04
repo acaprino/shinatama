@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "release": {
     "repository": "acaprino/muro",
-    "tag": "muro-v0.5.0",
-    "commit": "cfeeff7c8f1bfb0bba2035f7d55efd56a83db174",
+    "tag": "muro-v0.0.1",
+    "commit": "bf00388b1e717f99bd31fc0e908e42e3a1863982",
     "unpack": true,
     "archive": {
-      "name": "Muro-0.5.0-windows-x64.zip",
-      "sha256": "b4fad665b4f9a776fa8260cb489c51334a06d7fd7ab9a4911d69c16b374edbc0"
+      "name": "Muro-0.0.1-windows-x64.zip",
+      "sha256": "a3182fd4a67bd5ffa474407d7ddedbdbf7b791c8d2db8f813ff373c94542e42b"
     },
     "bytes": {
-      "Muro-0.5.0-windows-x64.zip": 87975081
+      "Muro-0.0.1-windows-x64.zip": 75958368
     }
   }
 }

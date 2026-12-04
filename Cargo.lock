@@ -2029,8 +2029,8 @@ dependencies = [
 
 [[package]]
 name = "mukade"
-version = "0.1.3"
-source = "git+https://github.com/acaprino/mukade?rev=8bd16369a47465417cee62521d03d65a0c5867e8#8bd16369a47465417cee62521d03d65a0c5867e8"
+version = "0.0.1"
+source = "git+https://github.com/acaprino/mukade?rev=8e1dd531079742dd9975cfc52f163e78ba1452c1#8e1dd531079742dd9975cfc52f163e78ba1452c1"
 dependencies = [
  "anyhow",
  "axum",

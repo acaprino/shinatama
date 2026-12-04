@@ -106,7 +106,10 @@ impl TrustedRootSnapshot {
             .harness
             .parse()
             .map_err(|_| DetailIssue::UnsupportedHarness)?;
-        if matches!(harness, HarnessId::Hermes | HarnessId::DeepSeekHarness) {
+        if !matches!(
+            harness,
+            HarnessId::ClaudeCode | HarnessId::Codex | HarnessId::Pi | HarnessId::OpenCode
+        ) {
             // Harnesses Mukade has gained that Shinatama registers no root for.
             return Err(DetailIssue::UnsupportedHarness);
         }
@@ -219,6 +222,9 @@ fn explicit_roots(snapshot: &TrustedRootSnapshot) -> StoreRoots {
         HarnessId::OpenCode => {}
         HarnessId::Hermes => roots.hermes_home = path,
         HarnessId::DeepSeekHarness => roots.dsh_home = path,
+        HarnessId::Antigravity => roots.agy_home = path,
+        HarnessId::AntigravityIde => roots.agy_ide_home = path,
+        HarnessId::VsCodeCopilot => roots.vscode_copilot_home = path,
     }
     roots
 }
