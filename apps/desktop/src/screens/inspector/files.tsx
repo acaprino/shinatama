@@ -70,7 +70,7 @@ export function FilesPanel() {
                 ) : <Spacer />}
                 <Cluster gap="sm">
                   {isPage(current.path) ? <Button variant="outline" size="sm" title="Open this page in a browser tab, with its own folder only" onClick={() => files.openInBrowser()}>Browser</Button> : null}
-                  <Button size="sm" disabled={!files.canSave} loading={files.saving} loadingText="Saving…" onClick={() => { void files.save(); }}>Save</Button>
+                  <Button variant="outline" size="sm" disabled={!files.canSave} loading={files.saving} loadingText="Saving…" onClick={() => { void files.save(); }}>Save</Button>
                 </Cluster>
               </Cluster>
               {dirty(current) ? <Text variant="muted">Unsaved changes</Text> : null}
