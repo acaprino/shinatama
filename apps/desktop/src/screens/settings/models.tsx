@@ -57,7 +57,7 @@ function ConnectionCard({ edit }: { edit: Edit }) {
   const label = connectionLabel(edit);
   const ready = firstModelId(c) !== null;
   return (
-    <Card variant="quiet" as="section" aria-label={label}>
+    <Card as="section" aria-label={label}>
       <Cluster gap="md" justify="between" wrap={false}>
         <Column gap="xs">
           <Text variant="strong">{label}</Text>
