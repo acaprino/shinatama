@@ -1,5 +1,5 @@
 //! The Mukade revision is named in four places: the workspace dependency this crate builds the
-//! program from, the reviewed pin manifest, the commit of the release whose terminal browser
+//! program from, the reviewed pin manifest, the commit of the release whose desktop app
 //! `build-release.bat` downloads (the manifest's `release`), and `MUKADE_REVISION`, which the
 //! session reader's worker protocol carries. A pin advance must move all four together.
 use std::path::Path;
@@ -37,7 +37,7 @@ fn the_workspace_the_manifest_and_the_reader_name_one_mukade_revision() {
     assert_eq!(manifest["revision"], dependency);
     assert_eq!(
         manifest["release"]["commit"], dependency,
-        "the release of the terminal browser"
+        "the release of the desktop app"
     );
     assert_eq!(
         quoted_after(

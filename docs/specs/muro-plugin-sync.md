@@ -40,15 +40,15 @@ Muro registry or the harnesses' usual homes.
 10. As a Shinatama user, I want to see when the last sync ran and what it did (installed, updated, removed, nothing to do), so that I know my agents are current.
 11. As a Shinatama user, I want to see in plain words why a sync did not run or failed (Muro not in this build, Muro switched off, Muro open on the same list, a blocker in the plan, an error), so that I know what to do.
 12. As a Shinatama user, I want a sync to apply only what Muro planned for Shinatama's harnesses, so that nothing else changes.
-13. As a Shinatama user, I want a sync to leave alone the plugins it did not install, so that Marionette, which Shinatama gives every session itself, and anything I added by hand stay.
-14. As a Shinatama user, I want Marionette to keep reaching every session as today, so that the new sync changes nothing I already have.
+13. As a Shinatama user, I want a sync to leave alone the plugins it did not install, so that Pilot, which Shinatama gives every session itself, and anything I added by hand stay.
+14. As a Shinatama user, I want Pilot to keep reaching every session as today, so that the new sync changes nothing I already have.
 15. As a Shinatama user, I want a fresh install to have Muro with no separate download, so that Open Muro works from the first start.
 16. As a Shinatama user, I want an empty list to change nothing, so that a fresh install never alters its agents.
 17. As a Shinatama user, I want a slow or failing sync never to delay or block an agent launch, so that my work never waits for Muro.
 18. As a Shinatama user, I want pressing Sync now during a sync to give me that sync's result instead of starting another, so that two syncs never race on the same list.
 19. As a Shinatama user, I want Shinatama to tell me when Muro's window is open on Shinatama's list and the sync waits for it, so that I understand why nothing happened.
 20. As a Shinatama user, I want a session that is open while a sync installs a plugin to keep running, so that the plugin applies from that agent's next start.
-21. As a Shinatama user, I want a switch that turns the integration off, as for Marionette and Xiox, so that I can rule it out while troubleshooting.
+21. As a Shinatama user, I want a switch that turns the integration off, as for Pilot and Xiox, so that I can rule it out while troubleshooting.
 22. As a Shinatama user, I want the Plugins section to work at the window's minimum width, from the keyboard and in both looks, like the rest of Settings.
 23. As a Shinatama user, I want each sync recorded in Shinatama's log, so that a failure can be understood later.
 24. As a maintainer, I want Muro pinned to one exact release whose archive is checked against its SHA-256, so that a package never ships an unverified Muro.
@@ -60,7 +60,7 @@ Muro registry or the harnesses' usual homes.
 - **Package.** The pinned Muro release is Muro's portable Windows zip of one `muro-v<version>` release of acaprino/muro, checked against its SHA-256, unpacked whole into a Muro folder of the package beside the program. The release fetch script gains a mode that unpacks a whole archive; it keeps checking the archive's digest and size. Muro's own data folder in the package is never used.
 - **Registry.** Shinatama's Muro registry is a folder in Shinatama's data home. Every Muro call names it explicitly: the command-line tool's data argument, and the data-folder variable for Muro's window. Muro's portable default is never relied on.
 - **Harnesses (targets).** One Muro target for each agent box that exists: identifier `shinatama-<harness>`, a name made of Shinatama and the agent's name, the harness kind (claude-code, codex, opencode, pi), the agent's configuration folder in its box as root, the executable that Muro's own resolver returns for that harness, enabled, never exclusive. The root is the box home for Claude Code, Codex and Pi, and the OpenCode folder of the box's XDG configuration for OpenCode, which Muro configures through that folder's file. Shinatama creates a missing target and updates one that differs, with the registry revision Muro returned; it never removes a target and never edits plugins.
-- **Sync is Muro's.** Shinatama never plans or applies. Before launching its Muro, Shinatama registers the targets with one-shot requests and sets the registry's automatic sync on with its interval. Then it starts its Muro in the background on that registry, on a thread of its own after Marionette's seed and sync. Muro's worker resolves the sources, plans, applies and records the state, at its start and at every interval.
+- **Sync is Muro's.** Shinatama never plans or applies. Before launching its Muro, Shinatama registers the targets with one-shot requests and sets the registry's automatic sync on with its interval. Then it starts its Muro in the background on that registry, on a thread of its own after Pilot's seed and sync. Muro's worker resolves the sources, plans, applies and records the state, at its start and at every interval.
 - **One owner.** Muro lets one process own a registry. Shinatama's own Muro is that owner while Shinatama runs; Shinatama reads the registry state from the state file Muro records, never with a second request process. Shinatama stops its Muro when Shinatama exits.
 - **Status.** Read from Muro's recorded sync state and given to the page: not in this build, switched off, starting, last check and last sync with their times, the pending changes and the harnesses out of date, or the error Muro recorded. Shinatama logs when it starts or stops its Muro and when Muro records an error.
 - **Commands.** Status, Sync now (asks the running Muro to check and apply now), and Open Muro (shows the window of Shinatama's Muro; refused, with the reason, when Muro is not in the build or is switched off).
@@ -72,9 +72,9 @@ Muro registry or the harnesses' usual homes.
 ## Testing Decisions
 
 - A good test checks behaviour seen from outside: which requests Shinatama sends to Muro and what it does with Muro's answers, never the internal structure.
-- One seam: a Muro runner that sends one request to Muro's command-line tool, asks Muro's resolver, or starts and stops Shinatama's Muro, and returns Muro's answer or its error. Tests use a fake runner. Prior art: Marionette's fetch interface and its fakes in the engine's unit tests.
+- One seam: a Muro runner that sends one request to Muro's command-line tool, asks Muro's resolver, or starts and stops Shinatama's Muro, and returns Muro's answer or its error. Tests use a fake runner. Prior art: Pilot's fetch interface and its fakes in the engine's unit tests.
 - Unit tests at that seam: the target payloads built from box layouts (each harness's root, a missing box skipped, an equal target not saved again, the revision passed); automatic sync switched on in Shinatama's registry before the launch; the status read from a recorded state file (each state, a missing or unreadable file); the switch; Muro missing.
-- Packaging: the fetch step run alone for the pin into a scratch folder, as for Marionette.
+- Packaging: the fetch step run alone for the pin into a scratch folder, as for Pilot.
 - Real run: the debug app with an isolated data home and the fetched Muro: targets appear in Muro, a plugin chosen there is installed into the box by Sync now.
 - The page: the existing TypeScript test runner for the status text the Settings section shows for each outcome.
 
@@ -82,7 +82,7 @@ Muro registry or the harnesses' usual homes.
 
 - The user's own Muro registry and the harnesses' usual homes.
 - Plugin sets per instance (one tab's own set): Muro targets the agent's box only.
-- Moving Marionette under Muro: Marionette keeps its own sync and per-launch injection.
+- Moving Pilot under Muro: Pilot keeps its own sync and per-launch injection.
 - Hermes Agent and DeepSeek Harness.
 - A plan or apply loop of Shinatama's own: Muro's background engine does it.
 - Starting Muro's AI adaptation from Shinatama: it is available in Muro's window.
@@ -96,7 +96,7 @@ Muro registry or the harnesses' usual homes.
 ### What Shinatama needs from a Muro release
 
 Checked against Muro's `develop` on 2026-11-19 evening, released on 2026-11-20 as `muro-v0.4.0`
-(ADR-0028 plan 1); Shinatama pins `muro-v0.5.0`, which keeps them:
+(ADR-0028 plan 1); Shinatama pins `muro-v0.0.1`, which keeps them:
 
 | Need | Muro `develop` |
 |---|---|
@@ -114,5 +114,5 @@ request, Shinatama takes the registry's operation lock (which waits for an apply
 keeps the next one from starting), then ends the Muro it started; past a bounded wait it leaves it
 running. Muro's Start-with-Windows name accepts letters, digits, `-` and `_` only:
 Shinatama's is `Muro-Shinatama`. Shinatama ships
-`muro-v0.5.0` (scripts/muro-pin.json), unpacked beside its program; `SHINATAMA_MURO` names
+`muro-v0.0.1` (scripts/muro-pin.json), unpacked beside its program; `SHINATAMA_MURO` names
 another Muro folder.

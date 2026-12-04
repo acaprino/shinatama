@@ -1,8 +1,8 @@
 //! Claude Code mods shipped in the package: display-only extensions that only
-//! Claude Code loads (`resources/claude-mods`). Kept apart from `marionette` on
+//! Claude Code loads (`resources/claude-mods`). Kept apart from `pilot` on
 //! purpose: their own folder and their own lock, so a mod that is missing,
 //! altered or not tried with the running Claude Code is dropped alone.
-//! Marionette and every other harness launch exactly as without it, and no doubt
+//! Pilot and every other harness launch exactly as without it, and no doubt
 //! about a mod ever blocks a launch. Pure local reads and copies, no network,
 //! no execution, no user configuration touched.
 use serde::Deserialize;
@@ -19,7 +19,7 @@ pub const MODS: [&str; 1] = ["shn-render"];
 pub const DIRECTORY: &str = "claude-mods";
 pub const LOCK_FILE: &str = "mods.lock.json";
 /// `SHINATAMA_CLAUDE_MODS=off` turns the mods off alone;
-/// `SHINATAMA_MARIONETTE=off` turns them off with Marionette.
+/// `SHINATAMA_PILOT=off` turns them off with Pilot.
 pub const SWITCH: &str = "SHINATAMA_CLAUDE_MODS";
 /// Claude Code versions the mods were run with. Claude's mod interface is
 /// early access and may change between releases, so any other version starts

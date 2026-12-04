@@ -17,13 +17,14 @@ since it started, one JSON line at a time, without ever removing anything.
 
 - **Program.** `crates/xiox` (`shinatama-xiox`) looks for `SHINATAMA_XIOX` (a path, or `off`),
   then `xiox\xiox.exe` beside Shinatama (or one folder up, for `cli\`), then `PATH`.
-  `build-release.bat` downloads `xiox.exe` from the Xiox release pinned in
-  `scripts/xiox-pin.json` (tag, commit, SHA-256; `scripts/fetch-release.ps1`, through `gh`)
-  into `release\xiox\`; no Xiox source is built. The observer is given Shinatama's own
+  `build-release.bat` takes `xiox.exe` out of the portable zip of the Xiox release pinned in
+  `scripts/xiox-pin.json` (`v0.0.1`: tag, commit, SHA-256 of the zip and of the program;
+  `scripts/fetch-release.ps1`, through `gh`) into `release\xiox\`; no Xiox source is built. The observer is given Shinatama's own
   `mukade\mukade.exe` as `XIOX_MUKADE_EXE`, so a package holds one Mukade. Without Xiox,
   Shinatama works as before and Projects says why nothing is observed.
-- **Schema.** Shinatama reads `observe` schema 1 (Xiox `v0.1.0`). Xiox's `feat/step4` moves to
-  schema 2, whose lines Shinatama ignores: a later pin needs the reader updated first.
+- **Schema.** Shinatama reads `observe` schema 2 (Xiox `v0.0.1`): schema 1's lines with an item's
+  `risks` and the level `danger`, shown as Xiox words them. A line of another schema is ignored:
+  a later pin needs the reader updated first.
 - **When it starts.** `terminal_read` already sees every batch of every terminal (as
   `attention` does). `apps/desktop/src-tauri/src/leftovers.rs` uses that: the first batch of a
   new agent terminal (Claude Code, Codex, OpenCode, Pi; not PowerShell) starts one observer for

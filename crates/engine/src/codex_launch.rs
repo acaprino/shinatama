@@ -10,11 +10,11 @@ use crate::{
     harness_session_events::{HarnessKind, SessionEventReceiver},
     launch::{LaunchInputs, PreparedLaunch, compose_launch, identity::LaunchIdentity},
     launch_policy::LaunchPolicy,
-    marionette::{Host, Marionette, is_marionette_set},
     native_launch::{
         NativeAdmissionProfile, NativeLaunchBinding, NativeLaunchError, NativeLaunchPins,
         NativeProgramIdentity, NativeTrialReceipt, NativeTrialTracker, NativeTuiPermit,
     },
+    pilot::{Host, Pilot, is_pilot_set},
     sidecar_supervisor::SidecarSupervisor,
     terminal_palette::HarnessPalette,
 };
@@ -277,7 +277,7 @@ pub struct CodexStartContext<'a> {
     pub proxy_port: NonZeroU16,
     pub ca_file: &'a Path,
     pub selected_set: &'a SetManifest,
-    /// Synced Marionette store; required when the set is the Marionette one.
+    /// Synced Pilot store; required when the set is the Pilot one.
     pub plugins_root: Option<&'a Path>,
     pub thread_id: &'a str,
 }
@@ -592,16 +592,16 @@ fn prepare(
     {
         return Err(CodexLaunchError::ObservationRequired);
     }
-    // Empty set, or exactly Marionette for a tracked real session (never the
+    // Empty set, or exactly Pilot for a tracked real session (never the
     // trial). Digests are checked at every launch.
     let bundled = if context.selected_set.is_empty() {
         None
-    } else if is_marionette_set(context.selected_set) && !trial && trusted_hook_exe.is_some() {
+    } else if is_pilot_set(context.selected_set) && !trial && trusted_hook_exe.is_some() {
         let root = context
             .plugins_root
             .ok_or(CodexLaunchError::BundledPlugins)?;
         Some(
-            Marionette::current(root)
+            Pilot::current(root)
                 .and_then(|release| release.verify(Host::Codex))
                 .map_err(|_| CodexLaunchError::BundledPlugins)?,
         )
@@ -1604,7 +1604,7 @@ mod tests {
         assert_eq!(resume[..2], [OsString::from("resume"), id.into()]);
         assert_eq!(resume.last(), Some(&theme));
         // The fullest tracked argv: hooks, session MCP, Mukade (one pair) and
-        // Marionette (two pairs), plus a prompt or a resume selection, stays
+        // Pilot (two pairs), plus a prompt or a resume selection, stays
         // within the terminal host's shared bound (SHELL_ARGUMENT_LIMIT = 32).
         let version = Version::parse("0.169.0").unwrap();
         let mut additions = session_hook_arguments(
@@ -1653,7 +1653,7 @@ mod tests {
         }
     }
     #[test]
-    fn a_talking_thread_keeps_marionette_and_stays_within_the_argument_bound() {
+    fn a_talking_thread_keeps_pilot_and_stays_within_the_argument_bound() {
         // The fullest tracked launch, as `codex_arguments_stay_within_the_terminal_bound` builds
         // it, with the chat hooks in place of the session hook alone.
         let version = Version::parse("0.169.0").unwrap();
@@ -1677,7 +1677,7 @@ mod tests {
         )
         .unwrap();
         additions.extend(mcp_arguments("http://127.0.0.1:32123/session-opaque"));
-        let marionette = [
+        let pilot = [
             "-c",
             "mcp_servers.mukade={}",
             "-c",
@@ -1686,10 +1686,10 @@ mod tests {
             "plugins={}",
         ]
         .map(OsString::from);
-        additions.extend(marionette.clone());
+        additions.extend(pilot.clone());
         assert!(
-            additions.ends_with(&marionette),
-            "Marionette's overrides are untouched"
+            additions.ends_with(&pilot),
+            "Pilot's overrides are untouched"
         );
         let operation = CodexSessionOperation::start_new()
             .with_initial_prompt("Review")

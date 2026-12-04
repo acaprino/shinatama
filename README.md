@@ -126,18 +126,19 @@ the desktop controls and portable package details.
 listed above. Resume depends on an eligible saved thread. Hermes Agent and
 DeepSeek Harness are planned integrations.
 
-Every session of the four supported harnesses starts with **Marionette**, the
-plugin built as an example of [Muro](https://github.com/acaprino/muro). The package ships a
+Every session of the four supported harnesses starts with **Pilot**, the
+plugin built with [Muro](https://github.com/acaprino/muro) for Office and PDF files, engineering
+work, design documents, plans and papers. The package ships a
 pinned release, installed at the first start even offline; at each start Shinatama then follows
-the latest `marionette-v<version>` release of [its own repository](https://github.com/acaprino/marionette/releases) and checks its SHA-256. Set
-`SHINATAMA_MARIONETTE=off` to disable it. The local build also has an optional
+the latest `mpilot-v<version>` release of [its own repository](https://github.com/acaprino/mpilot/releases) and checks its SHA-256. Set
+`SHINATAMA_PILOT=off` to disable it. The local build also has an optional
 display mod for supported Claude Code versions.
 
 The plugins of the agents Shinatama launches are kept in sync by
 [Muro](https://github.com/acaprino/muro), started by Shinatama in the background on a plugin list
 of Shinatama's own: **Settings → Plugins** has Open Muro and Sync now. Your own Muro is never
 touched. Set `SHINATAMA_MURO=off` to disable it.
-[Marionette](AVVIO.md#marionette) ·
+[Pilot](AVVIO.md#pilot) ·
 [Claude display mod](resources/claude-mods/README.md) ·
 [Logo credits](docs/assets/harnesses/NOTICE.md)
 

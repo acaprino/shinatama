@@ -8,6 +8,7 @@ fn kit(exe: &str) -> Kit {
     Kit {
         exe: exe.into(),
         folder: Default::default(),
+        project: Default::default(),
         server: mukade::chat::connect::Server {
             endpoint: String::new(),
             token: String::new(),

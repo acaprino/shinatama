@@ -8,12 +8,11 @@ Set-StrictMode -Version Latest
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $portableRoot = Join-Path $workspace '.verification/portable'
 $maxFileBytes = 512MB
-# The session helper reads large sessions under a 10 s wall (ADR-0053 v2, INV-006):
-# it comes from the release build, every other native from the debug build.
-$releaseNatives = @('shinatama-session-helper.exe')
-$buildMode = 'existing-target-debug+release-session-helper'
-$packageScope = 'local portable files, debug except the release session helper; public release/X3 gates remain open'
-function Native-Source([string]$Name) { if ($Name -cin $releaseNatives) { return "target/release/$Name" } return "target/debug/$Name" }
+# Every native comes from the release build (build-release.bat builds them with --release); the
+# session helper also has to read large sessions under a 10 s wall (ADR-0053 v2, INV-006).
+$buildMode = 'existing-target-release'
+$packageScope = 'local portable files, release profile; public release/X3 gates remain open'
+function Native-Source([string]$Name) { return "target/release/$Name" }
 $maxTotalBytes = 1GB
 $maxFiles = 1024
 $maxVisited = 4096

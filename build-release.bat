@@ -1,6 +1,6 @@
 @echo off
 rem Shinatama: build Shinatama (+ its Mukade program), assemble the verified package in .\release with
-rem the Mukade terminal browser, Xiox and Marionette downloaded from their pinned GitHub releases,
+rem the Mukade desktop app, Xiox and Pilot downloaded from their pinned GitHub releases,
 rem install into D:\Software\Shinatama, clean what the build staged.
 rem
 rem   build-release.bat                   build, .\release, install, clean
@@ -37,7 +37,7 @@ set "APP=Shinatama"
 rem The program that must be in .\release once it is assembled.
 set "APP_EXE=Shinatama.exe"
 rem Tools beyond cargo, node, npm and git: PowerShell 7.4+ for the package scripts, gh (GitHub
-rem CLI, signed in) for the Mukade, Xiox and Marionette releases.
+rem CLI, signed in) for the Mukade, Xiox and Pilot releases.
 set "TOOLS=pwsh gh"
 rem Parallel Rust jobs when neither CARGO_BUILD_JOBS nor --jobs is given (empty: cargo decides).
 set "DEFAULT_JOBS="
@@ -223,13 +223,14 @@ rem Each subroutine returns 0 when done; errors go to :sub_fail. The working fol
 set "STAGE="
 echo     frontend
 call npm run build || goto :sub_fail
-echo     native ^(desktop, hook, terminal-helper; session-helper in release^)
-cargo build --locked -p shinatama-desktop --features custom-protocol || goto :sub_fail
-cargo build --locked -p shinatama-engine --features session-reader --bins || goto :sub_fail
-rem The session helper of a package is a release build (ADR-0053 v2, INV-006).
-cargo build --release --locked -p shinatama-engine --features session-reader --bin shinatama-session-helper || goto :sub_fail
-cargo build --locked -p shinatama-terminal --bins || goto :sub_fail
-cargo build --locked -p shinatama-cli || goto :sub_fail
+echo     native ^(desktop, hook, session-helper, terminal-helper, cli; release profile^)
+rem Every shipped program is a release build, with the [profile.release] of Cargo.toml (on main; elsewhere the
+rem release workflow sets the quick profile). The session helper reads large sessions under a time limit
+rem (ADR-0053 v2, INV-006). One cargo call per package, so features are not unified across them.
+cargo build --release --locked -p shinatama-desktop --features custom-protocol || goto :sub_fail
+cargo build --release --locked -p shinatama-engine --features session-reader --bins || goto :sub_fail
+cargo build --release --locked -p shinatama-terminal --bins || goto :sub_fail
+cargo build --release --locked -p shinatama-cli || goto :sub_fail
 echo     mukade.exe ^(embedded: chat service, hooks and session CLI^)
 rem mukade.exe is Shinatama's own program (crates/mukade): Mukade's command line from the revision
 rem pinned in Cargo.toml plus Shinatama's `shinatama-kit` command, so it is built here, not
@@ -255,13 +256,14 @@ pwsh -NoProfile -Command "$p='%RELEASE%\AVVIO.md'; (Get-Content -Raw -LiteralPat
 rem The command line (shinatama.exe) lives in cli\ so it never collides with Shinatama.exe;
 rem it needs the session helper beside it for sessions/find/export.
 mkdir "%RELEASE%\cli" || goto :sub_fail
-copy /y "target\debug\shinatama.exe" "%RELEASE%\cli\shinatama.exe" >nul || (echo [ERROR] could not copy the CLI. & goto :sub_fail)
+copy /y "target\release\shinatama.exe" "%RELEASE%\cli\shinatama.exe" >nul || (echo [ERROR] could not copy the CLI. & goto :sub_fail)
 copy /y "target\release\shinatama-session-helper.exe" "%RELEASE%\cli\shinatama-session-helper.exe" >nul || (echo [ERROR] could not copy the CLI session helper. & goto :sub_fail)
 
-echo     mukade\ ^(Shinatama's mukade.exe; the terminal browser of the pinned Mukade release^)
+echo     mukade\ ^(Shinatama's mukade.exe; the desktop app of the pinned Mukade release^)
 mkdir "%RELEASE%\mukade" || goto :sub_fail
 copy /y "target\release\mukade.exe" "%RELEASE%\mukade\mukade.exe" >nul || goto :sub_fail
-rem The terminal browser is Mukade's, unchanged: the pinned release's file (scripts\mukade-pin.json).
+rem The desktop app is Mukade's, unchanged: the pinned release's mukade-ui.exe (scripts\mukade-pin.json),
+rem which finds the mukade.exe beside it.
 pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\mukade-pin.json" -Destination "%RELEASE%\mukade" || goto :sub_fail
 
 echo     xiox\ ^(observer of what sessions leave: worktrees, copies, bench and backup folders^)
@@ -269,12 +271,12 @@ rem The pinned release's xiox.exe (scripts\xiox-pin.json); no Xiox source is bui
 rem Shinatama's mukade\mukade.exe (XIOX_MUKADE_EXE), so no second Mukade goes beside it.
 pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\xiox-pin.json" -Destination "%RELEASE%\xiox" || goto :sub_fail
 
-echo     marionette\ ^(the pinned Marionette release, there from the first start, offline too^)
-rem The zip of the marionette-v<version> release of acaprino/marionette that scripts\marionette-pin.json names,
+echo     mpilot\ ^(the pinned Pilot release, there from the first start, offline too^)
+rem The zip of the mpilot-v<version> release of acaprino/mpilot that scripts\mpilot-pin.json names,
 rem checked against its SHA-256 and size, with that pin beside it. At start, before the sync, the app
 rem installs it into the data folder when that holds no intact copy at least as new (ADR-0052 v2).
-pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\marionette-pin.json" -Destination "%RELEASE%\marionette" || goto :sub_fail
-copy /y "scripts\marionette-pin.json" "%RELEASE%\marionette\marionette-pin.json" >nul || (echo [ERROR] could not copy the Marionette pin. & goto :sub_fail)
+pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\mpilot-pin.json" -Destination "%RELEASE%\mpilot" || goto :sub_fail
+copy /y "scripts\mpilot-pin.json" "%RELEASE%\mpilot\mpilot-pin.json" >nul || (echo [ERROR] could not copy the Pilot pin. & goto :sub_fail)
 
 rem Muro, which keeps the plugins of Shinatama's agents in sync (docs\specs\muro-plugin-sync.md): the
 rem portable zip of the release scripts\muro-pin.json names, checked and unpacked whole into muro\. A
@@ -286,9 +288,9 @@ pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\muro-pin.json" -
 
 echo     %RELEASE%\Shinatama.exe
 echo     %RELEASE%\cli\shinatama.exe ^(sessions, find, export, forget, check-state, mcp^)
-echo     %RELEASE%\mukade\mukade.exe and mukade-tui.exe
+echo     %RELEASE%\mukade\mukade.exe and mukade-ui.exe
 echo     %RELEASE%\xiox\xiox.exe
-echo     %RELEASE%\marionette\ ^(marionette-pin.json and the zip it names^)
+echo     %RELEASE%\mpilot\ ^(mpilot-pin.json and the zip it names^)
 exit /b 0
 
 :clean_project

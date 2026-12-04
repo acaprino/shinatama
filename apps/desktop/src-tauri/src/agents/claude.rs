@@ -324,7 +324,7 @@ fn launch_error(error: ClaudeLaunchError) -> DriverError {
             DriverError::Failed("The selected plugin set is not supported for Claude.")
         }
         ClaudeLaunchError::BundledPlugins => DriverError::Failed(
-            "The bundled Marionette plugins could not be verified or copied for Claude.",
+            "The bundled Pilot plugins could not be verified or copied for Claude.",
         ),
         ClaudeLaunchError::Configuration => DriverError::Failed(
             "Claude's launch settings could not be prepared (settings, hooks or session tracking).",

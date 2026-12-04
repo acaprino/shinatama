@@ -2,10 +2,14 @@
   "schemaVersion": 1,
   "release": {
     "repository": "acaprino/xiox",
-    "tag": "v0.1.0",
-    "commit": "4345f21e3228a509c56d341ffdbe44c23381f152",
+    "tag": "v0.0.1",
+    "commit": "c189e808f162e6c90050223ec1b5737596d91cd9",
+    "archive": {
+      "name": "Xiox-0.0.1-windows-x64.zip",
+      "sha256": "82bf32a873e9a1e05e08e58e4262e100b59f8dc4dbe7265b18c5ffe5a7699a16"
+    },
     "assets": {
-      "xiox.exe": "cec81e7554524a10d3301e94e5bd5c59200afb71d8a0448fa09bea607be5a983"
+      "xiox.exe": "6f7697fc092cfb5c523ac24d4239075746b269339d3435d39f281fd1e94bdc1d"
     }
   }
 }

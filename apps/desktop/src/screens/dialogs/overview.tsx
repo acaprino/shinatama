@@ -33,7 +33,7 @@ function Row({ row }: { row: ProjectRow }) {
   const [name, setName] = useState('task-1');
   const last = row.lastThread;
   return (
-    <Card variant="quiet" as="article" aria-label={row.name || row.path}>
+    <Card as="article" aria-label={row.name || row.path}>
       <Cluster gap="sm" justify="between" wrap={false}>
         <Column gap="xs">
           <Text variant="strong">{row.name || row.path}</Text>

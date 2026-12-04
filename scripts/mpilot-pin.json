@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "repository": "acaprino/mpilot",
+    "tag": "mpilot-v0.1.1",
+    "commit": "ddf27b9dea2e6c0d8086c37b4456c774cc93ba43",
+    "assets": {
+      "mpilot-0.1.1.zip": "bdac29a5d2c7066f9d57e6cbdddb86ad4f1caba73e15c1be986885e312da097a"
+    },
+    "bytes": {
+      "mpilot-0.1.1.zip": 11154542
+    }
+  }
+}

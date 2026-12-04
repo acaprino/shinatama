@@ -39,7 +39,7 @@ export function FileTab({ viewId }: { viewId: string }) {
         <Text variant="muted">{codeLanguageOf(buffer.path)?.label ?? 'Plain text'}</Text>
         {changed ? <Text variant="muted">Unsaved changes</Text> : null}
         <Button variant="outline" size="sm" title="Read the file again" onClick={() => { void app.fileTabs.reload(viewId); }}>Reload</Button>
-        <Button size="sm" disabled={!buffer.editable || !changed || tab.saving} loading={tab.saving} loadingText="Saving…" onClick={() => { void app.fileTabs.save(viewId); }}>Save</Button>
+        <Button variant="outline" size="sm" disabled={!buffer.editable || !changed || tab.saving} loading={tab.saving} loadingText="Saving…" onClick={() => { void app.fileTabs.save(viewId); }}>Save</Button>
       </Cluster>
       <Cell grow>
         <CodeView value={buffer.text} fileName={buffer.path} readOnly={!buffer.editable} aria-label={`Source of ${buffer.path}`} onChange={text => app.fileTabs.edit(viewId, text)} />

@@ -26,7 +26,7 @@ use std::{
     time::Duration,
 };
 
-pub const MUKADE_REVISION: &str = "8bd16369a47465417cee62521d03d65a0c5867e8";
+pub const MUKADE_REVISION: &str = "8e1dd531079742dd9975cfc52f163e78ba1452c1";
 pub const MAX_REQUEST_BYTES: usize = 8192;
 pub const MAX_REPLY_BYTES: usize = 256 * 1024;
 pub const MAX_ROWS: usize = 50;
@@ -680,10 +680,13 @@ fn harness(value: &str) -> Result<HarnessId> {
     // Shinatama registers roots of Claude Code, Codex, Pi and OpenCode only; the harnesses
     // Mukade has gained since are not store roots here.
     match value.parse() {
-        Ok(HarnessId::Hermes | HarnessId::DeepSeekHarness) | Err(_) => {
-            Err(SessionReadIssue::UnsupportedHarness)
-        }
-        Ok(harness) => Ok(harness),
+        Ok(
+            harness @ (HarnessId::ClaudeCode
+            | HarnessId::Codex
+            | HarnessId::Pi
+            | HarnessId::OpenCode),
+        ) => Ok(harness),
+        _ => Err(SessionReadIssue::UnsupportedHarness),
     }
 }
 fn fingerprint(value: &str) -> bool {
@@ -748,6 +751,9 @@ fn roots(root: &StoreRootRecord, harness: HarnessId) -> StoreRoots {
         HarnessId::Pi => roots.pi_agent_dir = path,
         HarnessId::Hermes => roots.hermes_home = path,
         HarnessId::DeepSeekHarness => roots.dsh_home = path,
+        HarnessId::Antigravity => roots.agy_home = path,
+        HarnessId::AntigravityIde => roots.agy_ide_home = path,
+        HarnessId::VsCodeCopilot => roots.vscode_copilot_home = path,
     }
     roots
 }
@@ -981,9 +987,7 @@ mod namespace {
                 HarnessId::ClaudeCode => &["projects"],
                 HarnessId::Codex => &["sessions", "archived_sessions", "session_index.jsonl"],
                 HarnessId::Pi => &["sessions"],
-                HarnessId::OpenCode | HarnessId::Hermes | HarnessId::DeepSeekHarness => {
-                    return Err(SessionReadIssue::UnsupportedHarness);
-                }
+                _ => return Err(SessionReadIssue::UnsupportedHarness),
             };
             // The deepest directory whose entries are pinned: `projects` is 0, a project 1.
             let deepest =

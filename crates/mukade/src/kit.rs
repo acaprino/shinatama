@@ -46,6 +46,8 @@ fn write(args: &[String]) -> Result<Value, String> {
         exe: std::env::current_exe()
             .map_err(|_| "the mukade executable cannot be found".to_owned())?,
         folder,
+        // Only Antigravity's kit reads the project folder; OpenCode's and Pi's do not.
+        project: PathBuf::new(),
         server: mukade::chat::connect::Server {
             endpoint: endpoint.clone(),
             token: String::new(),

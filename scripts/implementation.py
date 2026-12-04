@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,12 +118,9 @@ def validate(plan, progress):
             for dependency in by_id.get(step_id, {}).get("depends_on", []):
                 if progress["steps"].get(dependency, {}).get("status") not in DONE and not _reason(exceptions.get(dependency)):
                     errors.append(f"{step_id}: dependency {dependency} is not verified")
+        # The SHA names the commit as it was made: it is not looked up, because the history is rewritten.
         if state["status"] == "committed" and not re.fullmatch(r"[0-9a-f]{40}", state.get("commit_sha") or ""):
             errors.append(f"{step_id}: committed needs the real full SHA")
-        elif state["status"] == "committed":
-            result = subprocess.run(["git", "cat-file", "-t", state["commit_sha"]], cwd=ROOT, capture_output=True, text=True)
-            if result.returncode != 0 or result.stdout.strip() != "commit":
-                errors.append(f"{step_id}: commit SHA is not an existing Git commit")
         units = by_id.get(step_id, {}).get('commit_units', [])
         unit_states = state.get('units', {})
         for unknown in unit_states.keys() - {unit['id'] for unit in units}:
@@ -147,11 +143,8 @@ def validate(plan, progress):
                 for path in unit_state.get('evidence', []):
                     if not (ROOT / path).is_file():
                         errors.append(f"{unit['id']}: missing unit evidence {path}")
-                if status == 'committed':
-                    sha = unit_state.get('commit_sha') or ''
-                    result = subprocess.run(['git', 'cat-file', '-t', sha], cwd=ROOT, capture_output=True, text=True) if re.fullmatch(r'[0-9a-f]{40}', sha) else None
-                    if not result or result.returncode or result.stdout.strip() != 'commit':
-                        errors.append(f"{unit['id']}: committed unit needs an existing Git commit")
+                if status == 'committed' and not re.fullmatch(r'[0-9a-f]{40}', unit_state.get('commit_sha') or ''):
+                    errors.append(f"{unit['id']}: committed unit needs the real full SHA")
             previous_done = previous_done and status in DONE
         if active_units > 1:
             errors.append(f"{step_id}: only one active commit unit allowed")

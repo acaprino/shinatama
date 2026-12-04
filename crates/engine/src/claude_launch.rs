@@ -8,11 +8,11 @@ use crate::{
     claude_session_events::ClaudeSessionEventReceiver,
     launch::{LaunchInputs, PreparedLaunch, compose_launch, identity::LaunchIdentity},
     launch_policy::LaunchPolicy,
-    marionette::{self, Adapter, Host, Marionette, is_marionette_set},
     native_launch::{
         NativeAdmissionProfile, NativeLaunchBinding, NativeLaunchError, NativeLaunchPins,
         NativeTrialReceipt, NativeTrialTracker, NativeTuiPermit,
     },
+    pilot::{self, Adapter, Host, Pilot, is_pilot_set},
     sidecar_supervisor::SidecarSupervisor,
     terminal_palette::HarnessPalette,
 };
@@ -203,7 +203,7 @@ pub struct ClaudeStartContext<'a> {
     pub proxy_port: NonZeroU16,
     pub ca_file: &'a Path,
     pub selected_set: &'a SetManifest,
-    /// Synced Marionette store; required when the set is the Marionette one.
+    /// Synced Pilot store; required when the set is the Pilot one.
     pub plugins_root: Option<&'a Path>,
     /// `resources/claude-mods` beside the executable, when present.
     pub mods_root: Option<&'a Path>,
@@ -259,7 +259,7 @@ pub struct PreparedClaudeStart {
     pub session_events: Option<ClaudeSessionEventReceiver>,
 }
 
-/// The tracked profile carries Marionette, whose skills run helpers and need headroom
+/// The tracked profile carries Pilot, whose skills run helpers and need headroom
 /// beyond the bare TUI. The number is fixed by recipe, measured once (Claude with the
 /// earlier two plugins and one prompt reached 10 active processes) and never raised at
 /// runtime because of a failure.
@@ -472,15 +472,15 @@ fn prepare(
     {
         return Err(ClaudeLaunchError::ObservationRequired);
     }
-    // Only the exact Marionette set, only for a tracked real session (the safe-mode
+    // Only the exact Pilot set, only for a tracked real session (the safe-mode
     // trial profile stays empty). Digests are checked at every launch.
     let bundled = if context.selected_set.is_empty() {
         None
-    } else if is_marionette_set(context.selected_set) && tracked && !trial {
+    } else if is_pilot_set(context.selected_set) && tracked && !trial {
         let root = context
             .plugins_root
             .ok_or(ClaudeLaunchError::BundledPlugins)?;
-        let verified = Marionette::current(root)
+        let verified = Pilot::current(root)
             .and_then(|release| release.verify(Host::ClaudeCode))
             .map_err(|_| ClaudeLaunchError::BundledPlugins)?;
         // Claude writes into the directories it loads: never hand it the synced tree.
@@ -492,7 +492,7 @@ fn prepare(
     } else {
         return Err(ClaudeLaunchError::UnsupportedSet);
     };
-    // Display-only Claude mods ride on Marionette: never without it, dropped
+    // Display-only Claude mods ride on Pilot: never without it, dropped
     // alone on any doubt, never a reason to refuse the launch.
     let mods = if bundled.is_some() {
         context.mods_root.and_then(|mods_root| {
@@ -920,11 +920,11 @@ fn prepare(
         session_events,
     })
 }
-/// Claude's private copy of Marionette's adapter under the Shinatama home, a
-/// folder of its own beside the synced store (`marionette`): the copy removes
+/// Claude's private copy of Pilot's adapter under the Shinatama home, a
+/// folder of its own beside the synced store (`mpilot`): the copy removes
 /// every file it does not hold, so inside the store it would wipe the release.
 fn claude_plugin_copy(home: &Path) -> PathBuf {
-    home.join(marionette::CLAUDE_COPY)
+    home.join(pilot::CLAUDE_COPY)
 }
 /// Optional discovery failures do not block ordinary conversations. A room
 /// requirement must survive the interval between preflight and qualification.
@@ -949,7 +949,7 @@ fn mcp_configuration(endpoint: Option<&str>) -> Value {
         None => serde_json::json!({"mcpServers":{}}),
     }
 }
-/// `--plugin-dir <ordinary drive path>` of Marionette's Claude Code adapter.
+/// `--plugin-dir <ordinary drive path>` of Pilot's Claude Code adapter.
 fn plugin_arguments(adapter: &Adapter) -> Vec<OsString> {
     vec!["--plugin-dir".into(), adapter.dir_arg().into()]
 }
@@ -1424,11 +1424,11 @@ mod tests {
         );
     }
     #[test]
-    fn marionette_becomes_one_plugin_dir_pair() {
-        use crate::marionette::tests::{FakeFetch, scratch};
+    fn pilot_becomes_one_plugin_dir_pair() {
+        use crate::pilot::tests::{FakeFetch, scratch};
         let store = scratch("claude-args");
-        marionette::sync(&store, &FakeFetch::new("marionette-v0.1.0", "0.1.0")).unwrap();
-        let adapter = Marionette::current(&store)
+        pilot::sync(&store, &FakeFetch::new("mpilot-v0.1.0", "0.1.0")).unwrap();
+        let adapter = Pilot::current(&store)
             .unwrap()
             .verify(Host::ClaudeCode)
             .unwrap();
@@ -1441,20 +1441,20 @@ mod tests {
     }
     #[test]
     fn claude_private_copy_leaves_the_synced_store_current() {
-        // The desktop syncs into `<home>/marionette`; every launch then copies
+        // The desktop syncs into `<home>/mpilot`; every launch then copies
         // Claude's adapter under the same home. The copy must not touch the store.
-        use crate::marionette::tests::{FakeFetch, scratch};
+        use crate::pilot::tests::{FakeFetch, scratch};
         let home = scratch("claude-copy-home");
-        let store = home.join(marionette::STORE);
-        marionette::sync(&store, &FakeFetch::new("marionette-v0.1.0", "0.1.0")).unwrap();
-        let adapter = Marionette::current(&store)
+        let store = home.join(pilot::STORE);
+        pilot::sync(&store, &FakeFetch::new("mpilot-v0.1.0", "0.1.0")).unwrap();
+        let adapter = Pilot::current(&store)
             .unwrap()
             .verify(Host::ClaudeCode)
             .unwrap();
         for _launch in 0..2 {
             let copy = adapter.private_copy(&claude_plugin_copy(&home)).unwrap();
             assert!(copy.dir().join(".claude-plugin/plugin.json").is_file());
-            let current = Marionette::current(&store).unwrap();
+            let current = Pilot::current(&store).unwrap();
             for host in Host::ALL {
                 current.verify(host).unwrap();
             }

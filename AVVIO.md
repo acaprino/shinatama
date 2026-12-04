@@ -77,7 +77,7 @@ dice il motivo.
 
 **Log diagnostico.** `shinatama.log` nella cartella dati (accanto a `shinatama.db`; il
 precedente è `shinatama.log.1`) dice perché un'apertura, un Resume o il layout salvato non sono
-riusciti, quando il proxy è stato pronto e cosa ha fatto la sincronizzazione di Marionette.
+riusciti, quando il proxy è stato pronto e cosa ha fatto la sincronizzazione di Pilot.
 Contiene solo frasi fisse, codici e durate, mai il testo delle conversazioni.
 
 Per consultare un archivio esistente, apri **Sessions** e **Add a read-only archive**.
@@ -158,37 +158,42 @@ Gli osservatori restano attivi finché Shinatama è aperto e si chiudono con lui
 altro `xiox.exe` imposta `SHINATAMA_XIOX` al suo percorso; per non osservare niente,
 `SHINATAMA_XIOX=off`.
 
-## Marionette
+## Pilot
 
 Ogni sessione di Claude Code, Codex, Pi e OpenCode aperta da Shinatama parte
-con **Marionette**, un esempio costruito con [Muro](https://github.com/acaprino/muro):
-include anche le regole di lavoro e di comunicazione di Ponytail e i-have-adhd.
+con **Pilot**, il plugin costruito con [Muro](https://github.com/acaprino/muro) per i file
+Office e PDF, il lavoro di ingegneria, i documenti di design, i piani e la ricerca di articoli;
+include anche le regole di lavoro e di comunicazione di i-have-adhd.
 Non c'è nulla da installare e la configurazione dei tuoi agenti non cambia.
 
-A ogni avvio Shinatama controlla l'ultima release di Marionette pubblicata nel suo
-repository, [acaprino/marionette](https://github.com/acaprino/marionette/releases) (tag
-`marionette-v<versione>`; gli altri tag sono ignorati) e, se è nuova, la scarica in `marionette\` dentro la
+A ogni avvio Shinatama controlla l'ultima release di Pilot pubblicata nel suo
+repository, [acaprino/mpilot](https://github.com/acaprino/mpilot/releases) (tag
+`mpilot-v<versione>`; gli altri tag sono ignorati) e, se è nuova, la scarica in `mpilot\` dentro la
 cartella dati, ne verifica lo
 SHA-256 e la usa per le sessioni aperte da quel momento. Il pacchetto contiene già una release
-di Marionette (`marionette\` accanto a `Shinatama.exe`): al primo avvio, anche senza rete,
+di Pilot (`mpilot\` accanto a `Shinatama.exe`): al primo avvio, anche senza rete,
 Shinatama la verifica e la installa nella cartella dati, poi la sincronizzazione la aggiorna.
 Senza rete resta in uso l'ultima copia verificata.
 Prima di ogni sessione Shinatama verifica i file dell'adapter di quell'agente:
-se uno è stato modificato, quella sessione parte senza Marionette e il
+se uno è stato modificato, quella sessione parte senza Pilot e il
 controllo successivo ripara la copia. Claude Code, OpenCode e Pi caricano una copia privata
-del loro adapter (`marionette-claude\`, `marionette-opencode\`, `marionette-pi\` nella
+del loro adapter (`mpilot-claude\`, `mpilot-opencode\`, `mpilot-pi\` nella
 cartella dati): ciò che una sessione ci scrive, come la cache di Python accanto agli script,
 non tocca la copia verificata. Per disattivarla imposta la variabile
-d'ambiente `SHINATAMA_MARIONETTE=off` prima di aprire Shinatama.
+d'ambiente `SHINATAMA_PILOT=off` prima di aprire Shinatama.
 
-In Codex le istruzioni di sessione arrivano dagli hook di Marionette, che
+Pilot ha preso il posto di Marionette: al primo avvio Shinatama cancella le cartelle che
+Marionette aveva lasciato nella cartella dati (`marionette\`, `marionette-claude\`,
+`marionette-opencode\`, `marionette-pi\`).
+
+In Codex le istruzioni di sessione arrivano dagli hook di Pilot, che
 richiedono la fiducia: apri `/hooks`, accorda la fiducia e avvia un nuovo
-thread. Le skill di Marionette usano `python` (e per alcuni helper `node`)
+thread. Le skill di Pilot usano `python` (e per alcuni helper `node`)
 dal `PATH`.
 
 ### Formule e diagrammi in Claude Code
 
-Solo per Claude Code, insieme a Marionette, Shinatama carica la mod
+Solo per Claude Code, insieme a Pilot, Shinatama carica la mod
 **shn-render** (`resources/claude-mods`): mostra le formule LaTeX e i diagrammi
 Mermaid semplici come testo Unicode. Cambia solo ciò che si vede nel terminale:
 la risposta salvata resta identica, e `ctrl+o` mostra l'originale. Copiando una
@@ -196,7 +201,7 @@ formula dal pannello si copia la versione Unicode. Codex, Pi e OpenCode
 disegnano già formule e diagrammi da soli e non ricevono nulla.
 
 La mod ha una verifica sua (`mods.lock.json`): se un file non torna, viene
-tolta solo lei e Marionette resta attiva. Parte solo con le
+tolta solo lei e Pilot resta attivo. Parte solo con le
 versioni di Claude Code con cui è stata provata (oggi 2.1.322); con le altre la
 sessione parte senza. Per disattivarla imposta `SHINATAMA_CLAUDE_MODS=off`.
 Per ora è presente nella build locale (`Shinatama.cmd`), non ancora nel
@@ -209,13 +214,13 @@ scaricato. Parti dalla cartella dati di Shinatama (nel pacchetto portabile è
 `data\` accanto a `Shinatama.exe`).
 
 ```powershell
-$tag = (Get-Content './marionette/current.json' | ConvertFrom-Json).tag
-$adapters = (Resolve-Path "./marionette/releases/$tag/marionette/adapters").Path
+$tag = (Get-Content './mpilot/current.json' | ConvertFrom-Json).tag
+$adapters = (Resolve-Path "./mpilot/releases/$tag/mpilot/adapters").Path
 ```
 
 - Claude Code: `claude --plugin-dir "$adapters/claude-code"`.
-- Codex: `codex plugin marketplace add "$(Resolve-Path "./marionette/releases/$tag")"`, poi
-  `codex plugin add marionette@shinatama`.
+- Codex: `codex plugin marketplace add "$(Resolve-Path "./mpilot/releases/$tag")"`, poi
+  `codex plugin add mpilot@shinatama`.
 - Pi: `pi -e "$adapters/pi/extensions/policy.js" --skill "$adapters/pi/skills"`.
 - OpenCode e gli altri host: segui `INSTALL.md` nella cartella dell'adapter.
 

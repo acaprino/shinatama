@@ -123,7 +123,7 @@ Target: `x86_64-pc-windows-msvc`. Indexed packages: 599.
 | Rust | ident_case | 1.0.1 | build-tool | MIT/Apache-2.0 | recognized | LICENSE |
 | Rust | idna | 1.1.0 | build-tool, runtime | MIT OR Apache-2.0 | recognized | LICENSE-APACHE; LICENSE-MIT |
 | Rust | idna_adapter | 1.2.2 | build-tool, runtime | Apache-2.0 OR MIT | recognized | LICENSE-APACHE; LICENSE-MIT |
-| Rust | imago-shell | 1.0.0 | runtime | Apache-2.0 | recognized | LICENSE |
+| Rust | imago-shell | 0.0.1 | runtime | Apache-2.0 | recognized | LICENSE |
 | Rust | indexmap | 1.9.3 | build-tool, runtime | Apache-2.0 OR MIT | recognized | LICENSE-APACHE; LICENSE-MIT |
 | Rust | indexmap | 2.14.2 | build-tool, dev-test, runtime | Apache-2.0 OR MIT | recognized | LICENSE-APACHE; LICENSE-MIT |
 | Rust | infer | 0.22.0 | build-tool, runtime | MIT | recognized | LICENSE |
@@ -150,7 +150,7 @@ Target: `x86_64-pc-windows-msvc`. Indexed packages: 599.
 | Rust | miniz_oxide | 0.9.1 | build-tool | MIT OR Zlib OR Apache-2.0 | recognized | LICENSE; LICENSE-APACHE.md; LICENSE-MIT.md; LICENSE-ZLIB.md |
 | Rust | mio | 1.2.4 | dev-test, runtime | MIT | recognized | LICENSE |
 | Rust | muda | 0.20.0 | runtime | Apache-2.0 OR MIT | recognized | LICENSE-APACHE; LICENSE-MIT; LICENSE.spdx |
-| Rust | mukade | 0.1.3 | runtime | MIT | recognized | LICENSE |
+| Rust | mukade | 0.0.1 | runtime | Apache-2.0 | recognized | LICENSE |
 | Rust | new_debug_unreachable | 1.0.6 | build-tool, runtime | MIT | recognized | LICENSE-MIT |
 | Rust | nix | 0.28.0 | runtime | MIT | recognized | LICENSE |
 | Rust | num-conv | 0.2.2 | build-tool, runtime | MIT OR Apache-2.0 | recognized | LICENSE-Apache; LICENSE-MIT |
@@ -340,8 +340,8 @@ Target: `x86_64-pc-windows-msvc`. Indexed packages: 599.
 | Rust | zerovec-derive | 0.11.7 | build-tool | Unicode-3.0 | recognized | LICENSE |
 | Rust | zlib-rs | 0.6.8 | build-tool | Zlib | recognized | LICENSE |
 | Rust | zmij | 1.0.23 | build-tool, dev-test, runtime | MIT | recognized | LICENSE-MIT |
-| npm | @acaprino/imago | 1.0.0 | runtime | Apache-2.0 | recognized | LICENSE |
-| npm | @acaprino/sigrid | 1.0.0 | runtime | MIT | recognized | LICENSE |
+| npm | @acaprino/imago | 0.0.1 | runtime | Apache-2.0 | recognized | LICENSE |
+| npm | @acaprino/sigrid | 0.0.7 | runtime | MIT | recognized | LICENSE |
 | npm | @ark-ui/react | 5.39.3 | runtime | MIT | recognized | LICENSE |
 | npm | @codemirror/autocomplete | 6.20.4 | runtime | MIT | recognized | LICENSE |
 | npm | @codemirror/commands | 6.11.1 | runtime | MIT | recognized | LICENSE |

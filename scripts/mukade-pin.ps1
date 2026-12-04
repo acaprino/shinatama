@@ -1,10 +1,11 @@
+#Requires -Version 7.4
 # Build preparation only. Never invoked at application/CLI startup. Exports the
 # reviewed object, not the checkout/HEAD/config, into this workspace's ignored area.
 [CmdletBinding()]
 param([Parameter(Mandatory = $true)][string]$Repository)
 $ErrorActionPreference = 'Stop'
-$revision = '8bd16369a47465417cee62521d03d65a0c5867e8'
-$expectedTree = '99e4855aae750d8dec3531ddc92e7f1b8407c7de'
+$revision = '8e1dd531079742dd9975cfc52f163e78ba1452c1'
+$expectedTree = '27e66c24ff2210cdaae474edb106a2db68782d49'
 $origin = 'https://github.com/acaprino/mukade'
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $repositoryPath = (Resolve-Path -LiteralPath $Repository).ProviderPath
@@ -14,10 +15,9 @@ if (Test-Path -LiteralPath $evidence) {
     if ((Get-Item -LiteralPath $evidence -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'The evidence directory must not be redirected.' }
 } else { [void][IO.Directory]::CreateDirectory($evidence) }
 if (-not [string]::Equals((Resolve-Path -LiteralPath $evidence).ProviderPath, $evidence, [StringComparison]::OrdinalIgnoreCase)) { throw 'The evidence directory is outside the workspace.' }
-$target = Join-Path $evidence 'mukade-pin-8bd1636'
-$archive = Join-Path $evidence 'mukade-pin-8bd1636.tar'
-$manifestPath = Join-Path $evidence 'mukade-pin-8bd1636.manifest.json'
-foreach ($path in @($target, $archive, $manifestPath)) {
+$target = Join-Path $evidence 'mukade-pin-8e1dd53'
+$manifestPath = Join-Path $evidence 'mukade-pin-8e1dd53.manifest.json'
+foreach ($path in @($target, $manifestPath)) {
     if (-not [IO.Path]::GetFullPath($path).StartsWith($evidence + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Export target escaped the workspace.' }
     if (Test-Path -LiteralPath $path) { throw 'The pinned export already exists. Preserve or inspect it explicitly; this script does not overwrite it.' }
 }
@@ -36,12 +36,22 @@ $files = foreach ($entry in $entries) {
     if (-not $absolute.StartsWith($target + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'A source entry escaped the export directory.' }
     [PSCustomObject]@{ Relative = $relative; Absolute = $absolute; Blob = $Matches[2] }
 }
-& $git -C $repositoryPath archive --format=tar ('--output=' + $archive) $revision
-if ($LASTEXITCODE -ne 0) { throw 'Exporting the reviewed commit failed.' }
-if ((Get-Item -LiteralPath $archive).Length -gt 128MB) { throw 'The pinned archive exceeds the fixed source-preparation budget.' }
+# Each Git object as it is: git archive would apply the tree's text and eol attributes (a .bat in CRLF).
 [void][IO.Directory]::CreateDirectory($target)
-Add-Type -AssemblyName System.Formats.Tar
-[System.Formats.Tar.TarFile]::ExtractToDirectory($archive, $target, $false)
+$exported = 0
+foreach ($file in $files) {
+    [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($file.Absolute))
+    $start = [Diagnostics.ProcessStartInfo]::new($git)
+    foreach ($argument in @('-C', $repositoryPath, 'cat-file', 'blob', $file.Blob)) { $start.ArgumentList.Add($argument) }
+    $start.RedirectStandardOutput = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $output = [IO.File]::Create($file.Absolute)
+    try { $process.StandardOutput.BaseStream.CopyTo($output) } finally { $output.Dispose() }
+    $process.WaitForExit()
+    if ($process.ExitCode -ne 0) { throw 'Exporting the reviewed commit failed.' }
+    $exported += (Get-Item -LiteralPath $file.Absolute -Force).Length
+    if ($exported -gt 128MB) { throw 'The pinned source exceeds the fixed source-preparation budget.' }
+}
 $records = foreach ($file in $files) {
     $metadata = Get-Item -LiteralPath $file.Absolute -Force
     if ($metadata.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'A redirected source entry was refused.' }
@@ -64,7 +74,6 @@ $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.
 $reviewed = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'mukade-pin.json') -Raw | ConvertFrom-Json
 if ($reviewed.revision -ne $revision -or $reviewed.tree -ne $tree -or $reviewed.sourceFilesSha256 -ne $digest -or $reviewed.fileCount -ne $files.Count) { throw 'The exported source digest differs from the reviewed source manifest.' }
 $manifest = [ordered]@{ schemaVersion = 1; repository = $origin; revision = $revision; tree = $tree;
-    archiveSha256 = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant();
     cargoTomlSha256 = (Get-FileHash -LiteralPath (Join-Path $target 'Cargo.toml') -Algorithm SHA256).Hash.ToLowerInvariant();
     sourceFilesSha256 = $digest; fileCount = $files.Count }
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json), [Text.UTF8Encoding]::new($false))

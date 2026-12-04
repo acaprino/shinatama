@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { useMedia } from '@acaprino/sigrid';
 import { Workspace as Panes, type WorkspaceTabState } from '@acaprino/sigrid/assemblies';
 import { Empty, type ContextMenuEntry } from '@acaprino/sigrid/components';
-import { Button, Cell, Cluster, Column } from '@acaprino/sigrid/primitives';
+import { Cell, Cluster, Column, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
 import { TAB_ICONS, type PaneTab } from '../../layout-tree.ts';
 import { useApp, useController } from '../../hooks.ts';
 import { threadOfChatView, threadOfTeamView } from '../../view-ids.ts';
@@ -85,12 +85,10 @@ export function Workspace() {
     <>
       <Column fill gap="xs">
         {narrow && groups.length > 1 ? (
-          <Cluster gap="xs" pad="xs" role="group" aria-label="Panes">
-            {groups.map((group, index) => (
-              <Button key={group.id} size="sm" variant={group.id === layout.focusedGroup() ? 'default' : 'outline'} aria-pressed={group.id === layout.focusedGroup()} onClick={() => layout.focus(group.id)}>
-                {`Pane ${index + 1}`}
-              </Button>
-            ))}
+          <Cluster gap="xs" pad="xs">
+            <ToggleGroup aria-label="Panes" value={layout.focusedGroup()} onValueChange={groupId => layout.focus(groupId)}>
+              {groups.map((group, index) => <ToggleGroupItem key={group.id} value={group.id}>{`Pane ${index + 1}`}</ToggleGroupItem>)}
+            </ToggleGroup>
           </Cluster>
         ) : null}
         <Cell grow>{panes}</Cell>

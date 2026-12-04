@@ -90,7 +90,8 @@ try {
   await clearNotices(page);
   await page.getByRole('button', { name: 'Delete the arrow' }).click();
   await notice(page, /no longer observes/).waitFor();
-  await notice(page, /no longer observes/).locator('..').getByRole('button', { name: 'Undo' }).click();
+  // The notices were put away before the delete: its notice is the one with an Undo.
+  await page.getByRole('status', { name: 'Notices' }).getByRole('button', { name: 'Undo' }).click();
   await page.getByRole('button', { name: /Open 1 session/ }).waitFor();
 
   // The arrow on the map is itself a button, named by its two agents: the keyboard chooses it, Escape gives the choice up, and a press on

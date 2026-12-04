@@ -1620,8 +1620,8 @@ dependencies = [
 
 [[package]]
 name = "imago-shell"
-version = "1.0.0"
-source = "git+https://github.com/acaprino/imago?tag=v1.0.0#fc32940ef33dcb11ccb1b2136dc40aa056c8e688"
+version = "0.0.1"
+source = "git+https://github.com/acaprino/imago?tag=v0.0.1#9d14002cc1663d1e153d787b84e33784cc2bff7d"
 dependencies = [
  "serde",
  "serde_json",
@@ -2029,8 +2029,8 @@ dependencies = [
 
 [[package]]
 name = "mukade"
-version = "0.1.3"
-source = "git+https://github.com/acaprino/mukade?rev=8bd16369a47465417cee62521d03d65a0c5867e8#8bd16369a47465417cee62521d03d65a0c5867e8"
+version = "0.0.1"
+source = "git+https://github.com/acaprino/mukade?rev=8e1dd531079742dd9975cfc52f163e78ba1452c1#8e1dd531079742dd9975cfc52f163e78ba1452c1"
 dependencies = [
  "anyhow",
  "axum",
@@ -3278,7 +3278,7 @@ checksum = "dc6fe69c597f9c37bfeeeeeb33da3530379845f10be461a66d16d03eca2ded77"
 
 [[package]]
 name = "shinatama-adapter"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3287,7 +3287,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-browser"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -3302,7 +3302,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-cli"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "embed-resource",
  "rusqlite",
@@ -3316,7 +3316,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-companion"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3326,7 +3326,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-desktop"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -3358,7 +3358,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-engine"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "getrandom 0.4.3",
@@ -3379,7 +3379,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-export"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3390,7 +3390,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-files"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3401,7 +3401,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-hop"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3413,7 +3413,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-messaging"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3426,7 +3426,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-mukade"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "mukade",
  "serde_json",
@@ -3434,7 +3434,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-projects"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3446,7 +3446,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-roundtable"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3455,7 +3455,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-state"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "chrono",
  "rusqlite",
@@ -3467,7 +3467,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-terminal"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "anyhow",
  "libc",
@@ -3481,7 +3481,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-token-economy"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3489,7 +3489,7 @@ dependencies = [
 
 [[package]]
 name = "shinatama-xiox"
-version = "1.0.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",

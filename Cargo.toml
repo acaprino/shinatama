@@ -9,7 +9,7 @@ default-members = ["crates/terminal"]
 
 [workspace.package]
 edition = "2024"
-version = "1.0.0"
+version = "0.0.1"
 publish = false
 license = "Apache-2.0"
 
@@ -29,7 +29,7 @@ license = "Apache-2.0"
 [workspace.dependencies]
 # The window the apps of the suite share, as a Tauri plugin. The tag is the one @acaprino/imago has in package.json; the crate pins
 # tauri to =2.12.5, and with it serde, serde_json, webview2-com, windows-core and windows-sys.
-imago-shell = { git = "https://github.com/acaprino/imago", tag = "v1.0.0" }
+imago-shell = { git = "https://github.com/acaprino/imago", tag = "v0.0.1" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 anyhow = "1"
@@ -80,10 +80,18 @@ shinatama-roundtable = { path = "crates/roundtable" }
 shinatama-browser = { path = "crates/browser" }
 shinatama-xiox = { path = "crates/xiox" }
 # Mukade release v0.1.0 (tag v0.1.0 = this commit). Git dependencies are pinned by full revision.
-mukade = { git = "https://github.com/acaprino/mukade", rev = "8bd16369a47465417cee62521d03d65a0c5867e8", default-features = false }
+mukade = { git = "https://github.com/acaprino/mukade", rev = "8e1dd531079742dd9975cfc52f163e78ba1452c1", default-features = false }
 
 # Local debug builds verify large native executables inside a fixed deadline.
 # Optimize the digest implementation while keeping application debug symbols.
 [profile.dev.package.sha2]
 opt-level = 3
 
+
+# The programs the release ships (build-release.bat): the suite's release profile, as in Mukade. On a branch other
+# than main the release workflow builds with lto = false and codegen-units = 16 (CARGO_PROFILE_RELEASE_*).
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
