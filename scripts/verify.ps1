@@ -106,11 +106,10 @@ try {
         # the CLI and the desktop compile only on Windows (clippy there); a test that needs Windows is #[cfg(windows)].
         # an_observer_that_fails_says_why (cfg(unix)) is left out: on Linux the end of the process can come before its
         # error line is read, one run in five.
-        # selections_from_threads_share_one_consistent_history runs alone after them: on Linux a git child forked by another
-        # test of its binary keeps the projects lock's file open until it execs, so the lock is not yet free for the next
-        # thread (Windows has no fork).
-        Invoke-Verification 'rust-tests' 'cargo' @('test', '--locked', '--workspace', '--all-targets', '--exclude', 'shinatama-engine', '--exclude', 'shinatama-cli', '--exclude', 'shinatama-desktop', '--no-fail-fast', '--', '--skip', 'an_observer_that_fails_says_why', '--skip', 'selections_from_threads_share_one_consistent_history') -TimeoutSeconds 3600
-        Invoke-Verification 'rust-tests-alone' 'cargo' @('test', '--locked', '-p', 'shinatama-projects', '--lib', 'selections_from_threads_share_one_consistent_history')
+        # shinatama-projects runs after them, one test at a time: on Linux a git child forked by one of its tests keeps the
+        # projects lock's file open until it execs, so the lock is not yet free for the next selection (Windows has no fork).
+        Invoke-Verification 'rust-tests' 'cargo' @('test', '--locked', '--workspace', '--all-targets', '--exclude', 'shinatama-engine', '--exclude', 'shinatama-cli', '--exclude', 'shinatama-desktop', '--exclude', 'shinatama-projects', '--no-fail-fast', '--', '--skip', 'an_observer_that_fails_says_why') -TimeoutSeconds 3600
+        Invoke-Verification 'rust-tests-projects' 'cargo' @('test', '--locked', '-p', 'shinatama-projects', '--all-targets', '--no-fail-fast', '--', '--test-threads=1')
     }
     if ($notPassed.Count) {
         throw "Checks that did not pass: $(@($checks | Where-Object { $_.status -ne 'passed' } | ForEach-Object { "$($_.name) ($($_.status))" }) -join ', ')"
