@@ -1,6 +1,6 @@
 @echo off
 rem Shinatama: build Shinatama (+ its Mukade program), assemble the verified package in .\release with
-rem the Mukade desktop app, Xiox and Marionette downloaded from their pinned GitHub releases,
+rem the Mukade desktop app, Xiox and Pilot downloaded from their pinned GitHub releases,
 rem install into D:\Software\Shinatama, clean what the build staged.
 rem
 rem   build-release.bat                   build, .\release, install, clean
@@ -37,7 +37,7 @@ set "APP=Shinatama"
 rem The program that must be in .\release once it is assembled.
 set "APP_EXE=Shinatama.exe"
 rem Tools beyond cargo, node, npm and git: PowerShell 7.4+ for the package scripts, gh (GitHub
-rem CLI, signed in) for the Mukade, Xiox and Marionette releases.
+rem CLI, signed in) for the Mukade, Xiox and Pilot releases.
 set "TOOLS=pwsh gh"
 rem Parallel Rust jobs when neither CARGO_BUILD_JOBS nor --jobs is given (empty: cargo decides).
 set "DEFAULT_JOBS="
@@ -271,12 +271,12 @@ rem The pinned release's xiox.exe (scripts\xiox-pin.json); no Xiox source is bui
 rem Shinatama's mukade\mukade.exe (XIOX_MUKADE_EXE), so no second Mukade goes beside it.
 pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\xiox-pin.json" -Destination "%RELEASE%\xiox" || goto :sub_fail
 
-echo     marionette\ ^(the pinned Marionette release, there from the first start, offline too^)
-rem The zip of the marionette-v<version> release of acaprino/marionette that scripts\marionette-pin.json names,
+echo     mpilot\ ^(the pinned Pilot release, there from the first start, offline too^)
+rem The zip of the mpilot-v<version> release of acaprino/mpilot that scripts\mpilot-pin.json names,
 rem checked against its SHA-256 and size, with that pin beside it. At start, before the sync, the app
 rem installs it into the data folder when that holds no intact copy at least as new (ADR-0052 v2).
-pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\marionette-pin.json" -Destination "%RELEASE%\marionette" || goto :sub_fail
-copy /y "scripts\marionette-pin.json" "%RELEASE%\marionette\marionette-pin.json" >nul || (echo [ERROR] could not copy the Marionette pin. & goto :sub_fail)
+pwsh -NoProfile -File "scripts\fetch-release.ps1" -Pin "scripts\mpilot-pin.json" -Destination "%RELEASE%\mpilot" || goto :sub_fail
+copy /y "scripts\mpilot-pin.json" "%RELEASE%\mpilot\mpilot-pin.json" >nul || (echo [ERROR] could not copy the Pilot pin. & goto :sub_fail)
 
 rem Muro, which keeps the plugins of Shinatama's agents in sync (docs\specs\muro-plugin-sync.md): the
 rem portable zip of the release scripts\muro-pin.json names, checked and unpacked whole into muro\. A
@@ -290,7 +290,7 @@ echo     %RELEASE%\Shinatama.exe
 echo     %RELEASE%\cli\shinatama.exe ^(sessions, find, export, forget, check-state, mcp^)
 echo     %RELEASE%\mukade\mukade.exe and mukade-ui.exe
 echo     %RELEASE%\xiox\xiox.exe
-echo     %RELEASE%\marionette\ ^(marionette-pin.json and the zip it names^)
+echo     %RELEASE%\mpilot\ ^(mpilot-pin.json and the zip it names^)
 exit /b 0
 
 :clean_project

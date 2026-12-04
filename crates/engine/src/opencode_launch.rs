@@ -8,12 +8,12 @@ use crate::{
         LaunchInputs, LaunchIssueCode, PreparedLaunch, compose_launch, identity::LaunchIdentity,
     },
     launch_policy::LaunchPolicy,
-    marionette::{Host, Marionette, is_marionette_set},
     native_launch::{
         NativeAdmissionProfile, NativeLaunchBinding, NativeLaunchError, NativeLaunchPins,
         NativeProgramIdentity, NativeTrialReceipt, NativeTrialTracker, NativeTuiPermit,
     },
     opencode_probe::{OpenCodeProbeOutcome, ProbeCleanup},
+    pilot::{Host, Pilot, is_pilot_set},
     sidecar_supervisor::SidecarSupervisor,
 };
 use serde_json::Value;
@@ -136,7 +136,7 @@ pub struct OpenCodeStartContext<'a> {
     pub proxy_port: NonZeroU16,
     pub ca_file: &'a Path,
     pub selected_set: &'a SetManifest,
-    /// Synced Marionette store; required when the set is the Marionette one.
+    /// Synced Pilot store; required when the set is the Pilot one.
     pub plugins_root: Option<&'a Path>,
     pub thread_id: &'a str,
     /// The thread's Mukade room (ADR-0057): Mukade's plugin kit joins the session to it.
@@ -424,11 +424,11 @@ fn prepare(
     {
         return Err(OpenCodeLaunchError::ObservationRequired);
     }
-    // Empty set, or exactly Marionette for a real session (never the trial).
+    // Empty set, or exactly Pilot for a real session (never the trial).
     // Digests are checked at every launch; files stay where verified.
     let bundled = if context.selected_set.is_empty() {
         None
-    } else if is_marionette_set(context.selected_set) && !trial {
+    } else if is_pilot_set(context.selected_set) && !trial {
         let root = context
             .plugins_root
             .ok_or(OpenCodeLaunchError::BundledPlugins)?;
@@ -593,10 +593,10 @@ fn prepare(
     if let Some(adapter) = &bundled {
         // A shim only: the adapter registers its skills and policy relative to its own
         // tree, so the shim imports the whole private copy (`bundled_adapter`).
-        let target = adapter.dir_arg() + MARIONETTE_ENTRY;
+        let target = adapter.dir_arg() + PILOT_ENTRY;
         create_bytes(
             &plugin_directory,
-            MARIONETTE_SHIM,
+            PILOT_SHIM,
             bundled_shim(&target).as_bytes(),
             &mut artifacts,
         )?;
@@ -948,23 +948,23 @@ pub(crate) fn create_json(
     let bytes = serde_json::to_vec(value).map_err(|_| OpenCodeLaunchError::Configuration)?;
     create_bytes(location, name, &bytes, pins)
 }
-/// The Marionette adapter an OpenCode session loads: verified in the synced `store`, then
+/// The Pilot adapter an OpenCode session loads: verified in the synced `store`, then
 /// mirrored into OpenCode's private copy under `home`. A session writes into the tree it loads
 /// (Python leaves `__pycache__` beside the muro scripts the agent runs), and one stray file in
 /// the store fails the digest check of every later launch, so the store is never handed out.
 fn bundled_adapter(
     store: &Path,
     home: &Path,
-) -> Result<crate::marionette::Adapter, OpenCodeLaunchError> {
-    Marionette::current(store)
+) -> Result<crate::pilot::Adapter, OpenCodeLaunchError> {
+    Pilot::current(store)
         .and_then(|release| release.verify(Host::OpenCode))
-        .and_then(|adapter| adapter.private_copy(&home.join(crate::marionette::OPENCODE_COPY)))
+        .and_then(|adapter| adapter.private_copy(&home.join(crate::pilot::OPENCODE_COPY)))
         .map_err(|_| OpenCodeLaunchError::BundledPlugins)
 }
 /// Shim file in the instance's plugin folder, and the adapter's entry it imports
 /// (the `exports` of the adapter's `package.json`).
-const MARIONETTE_SHIM: &str = "shn-marionette.js";
-const MARIONETTE_ENTRY: &str = "/index.js";
+const PILOT_SHIM: &str = "shn-mpilot.js";
+const PILOT_ENTRY: &str = "/index.js";
 /// `export { default } from "file:///D:/.../plugin.mjs";`, percent-encoding the
 /// characters a file URL cannot carry raw.
 fn bundled_shim(path: &str) -> String {
@@ -1173,30 +1173,26 @@ fn pin_program(path: &Path, deadline: Instant) -> Result<ProgramPin, OpenCodeLau
 mod tests {
     use super::*;
     #[test]
-    fn a_cache_written_where_opencode_loads_marionette_never_reaches_the_store() {
+    fn a_cache_written_where_opencode_loads_pilot_never_reaches_the_store() {
         // 2026-11-17: Python left `__pycache__` beside the muro scripts of the adapter OpenCode
         // loaded from the synced store; every later OpenCode launch then failed its digest check
         // ("The bundled plugins could not be verified for OpenCode.").
-        use crate::marionette::{
+        use crate::pilot::{
             self,
             tests::{FakeFetch, scratch},
         };
         let home = scratch("opencode-copy-home");
-        let store = home.join(marionette::STORE);
-        marionette::sync(&store, &FakeFetch::new("marionette-v0.1.0", "0.1.0")).unwrap();
+        let store = home.join(pilot::STORE);
+        pilot::sync(&store, &FakeFetch::new("mpilot-v0.1.0", "0.1.0")).unwrap();
         for _launch in 0..2 {
             let adapter = bundled_adapter(&store, &home).unwrap();
-            assert!(
-                adapter
-                    .dir()
-                    .starts_with(home.join(marionette::OPENCODE_COPY))
-            );
+            assert!(adapter.dir().starts_with(home.join(pilot::OPENCODE_COPY)));
             assert!(adapter.dir().join("index.js").is_file());
-            let cache = adapter.dir().join("skills/marionette/__pycache__");
+            let cache = adapter.dir().join("skills/mpilot/__pycache__");
             std::fs::create_dir_all(&cache).unwrap();
             std::fs::write(cache.join("core.cpython-313.pyc"), b"bytecode").unwrap();
         }
-        let current = Marionette::current(&store).unwrap();
+        let current = Pilot::current(&store).unwrap();
         for host in Host::ALL {
             current.verify(host).unwrap();
         }
@@ -1205,8 +1201,8 @@ mod tests {
     #[test]
     fn bundled_shim_is_a_file_url_reexport() {
         assert_eq!(
-            bundled_shim(r"D:\My App\data\marionette\adapters\opencode/index.js"),
-            "export { default } from \"file:///D:/My%20App/data/marionette/adapters/opencode/index.js\";\n"
+            bundled_shim(r"D:\My App\data\mpilot\adapters\opencode/index.js"),
+            "export { default } from \"file:///D:/My%20App/data/mpilot/adapters/opencode/index.js\";\n"
         );
     }
     #[test]
@@ -1456,7 +1452,7 @@ mod tests {
         }
     }
     /// The terminal host refuses more than `MAX_LAUNCH_ARGUMENTS` (32, as above). OpenCode's chat
-    /// kit, Marionette and the model ride in its configuration and environment; the arguments of
+    /// kit, Pilot and the model ride in its configuration and environment; the arguments of
     /// the fullest launch are the session id and the first message.
     #[test]
     fn the_fullest_launch_stays_within_32_arguments() {

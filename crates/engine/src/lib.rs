@@ -27,7 +27,6 @@ pub(crate) mod harness_hooks;
 pub mod harness_session_events;
 pub mod launch;
 pub mod launch_policy;
-pub mod marionette;
 pub mod model_config;
 pub mod mukade_chat;
 pub mod mukade_mcp;
@@ -40,6 +39,7 @@ pub mod opencode_probe;
 pub mod pi_launch;
 #[cfg(windows)]
 pub mod pi_probe;
+pub mod pilot;
 pub mod resources;
 pub mod session_control;
 #[cfg(all(windows, feature = "session-reader"))]

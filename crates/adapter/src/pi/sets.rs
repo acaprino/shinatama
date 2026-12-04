@@ -91,11 +91,13 @@ pub fn plan_resources(
     Ok(ResourceArguments { tokens })
 }
 
-/// Fixed Pi wiring of Marionette's Pi adapter, referenced where it was verified
+/// Fixed Pi wiring of Pilot's Pi adapter, referenced where it was verified
 /// (read-only): its policy extension with `-e` and its skills folder with
-/// `--skill`, the two entries its `package.json` declares. The adapter must be
-/// an absolute local drive path.
-pub fn plan_marionette(adapter: &Path) -> Result<ResourceArguments, PiSetError> {
+/// `--skill`. Its `package.json` also declares `extensions/mcp.js`, which
+/// registers Pilot's MCP coordinator through `pi.registerMcpServer`; MCP has no
+/// qualified per-launch override in Pi (PI7), so it is not wired. The adapter
+/// must be an absolute local drive path.
+pub fn plan_pilot(adapter: &Path) -> Result<ResourceArguments, PiSetError> {
     let wiring = [
         ("-e", adapter.join("extensions").join("policy.js")),
         ("--skill", adapter.join("skills")),
@@ -138,9 +140,9 @@ mod tests {
     use crate::sets::{SET_SCHEMA_VERSION, SetEntry};
 
     #[test]
-    fn marionette_wires_its_extension_and_skills_in_fixed_order() {
-        let args = plan_marionette(Path::new(
-            r"C:\data\marionette\releases\v0.1.0\marionette\adapters\pi",
+    fn pilot_wires_its_extension_and_skills_in_fixed_order() {
+        let args = plan_pilot(Path::new(
+            r"C:\data\mpilot\releases\v0.1.0\mpilot\adapters\pi",
         ))
         .unwrap();
         let flags: Vec<_> = args.tokens().iter().step_by(2).collect();
@@ -152,7 +154,7 @@ mod tests {
         );
         assert!(args.tokens()[3].to_string_lossy().ends_with(r"pi\skills"));
         assert_eq!(
-            plan_marionette(Path::new("relative")).unwrap_err(),
+            plan_pilot(Path::new("relative")).unwrap_err(),
             PiSetError::InvalidPath
         );
     }

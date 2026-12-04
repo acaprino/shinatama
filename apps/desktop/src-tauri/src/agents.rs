@@ -706,22 +706,22 @@ fn latest_box(database: &Database, harness: &str) -> Result<Option<StoreRootReco
         })
         .max_by_key(|root| root.config_revision))
 }
-/// The set a real session starts with: Marionette when the driver supports it, a
+/// The set a real session starts with: Pilot when the driver supports it, a
 /// synced copy is current and the user did not switch it off
-/// (`SHINATAMA_MARIONETTE=off`); otherwise the empty set. The launcher checks the
+/// (`SHINATAMA_PILOT=off`); otherwise the empty set. The launcher checks the
 /// host's adapter files; a missing or altered copy never blocks a launch, it only
-/// drops Marionette.
-/// Marionette for `harness` when its adapter in the synced store passes its digest check;
-/// otherwise the empty set, so the session starts without Marionette (as AVVIO.md says) instead
+/// drops Pilot.
+/// Pilot for `harness` when its adapter in the synced store passes its digest check;
+/// otherwise the empty set, so the session starts without Pilot (as AVVIO.md says) instead
 /// of being refused: one stray file in the store refused every OpenCode launch until a restart.
 fn session_set(
     supported: bool,
     harness: &str,
 ) -> Result<(SetManifest, Option<std::path::PathBuf>), &'static str> {
-    use shinatama_engine::marionette::{self, Host, Marionette, MarionetteError};
+    use shinatama_engine::pilot::{self, Host, Pilot, PilotError};
     if supported
-        && !marionette::switched_off()
-        && let Some(store) = crate::marionette::store()
+        && !pilot::switched_off()
+        && let Some(store) = crate::pilot::store()
     {
         let host = match harness {
             "claude_code" => Some(Host::ClaudeCode),
@@ -730,17 +730,14 @@ fn session_set(
             "pi" => Some(Host::Pi),
             _ => None,
         };
-        let verified = Marionette::current(store).and_then(|release| {
-            release
-                .verify(host.ok_or(MarionetteError::Missing)?)
-                .map(|_| ())
-        });
+        let verified = Pilot::current(store)
+            .and_then(|release| release.verify(host.ok_or(PilotError::Missing)?).map(|_| ()));
         match verified {
-            Ok(()) => return Ok((marionette::marionette_set(), Some(store.to_path_buf()))),
+            Ok(()) => return Ok((pilot::pilot_set(), Some(store.to_path_buf()))),
             Err(error) => crate::app_log::write(
-                "marionette",
+                "pilot",
                 &format!(
-                    "{harness} starts without Marionette: {error}; the next start repairs the copy."
+                    "{harness} starts without Pilot: {error}; the next start repairs the copy."
                 ),
             ),
         }

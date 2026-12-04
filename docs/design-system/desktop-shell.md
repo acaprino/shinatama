@@ -185,7 +185,7 @@ closed (`modal.ts`).
    window.
 
 To regenerate the exports after a change to DESIGN.md (zero-slop-design 0.2.1, shipped in
-Marionette):
+Marionette; Pilot does not carry it):
 
 ```text
 node <zero-slop-design>/tools/zsd.mjs lint docs/design-system/DESIGN.md

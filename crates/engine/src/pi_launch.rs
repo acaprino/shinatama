@@ -8,7 +8,6 @@ use crate::{
     launch::{
         LaunchInputs, LaunchIssueCode, PreparedLaunch, compose_launch, identity::LaunchIdentity,
     },
-    marionette::{Host, Marionette, is_marionette_set},
     native_launch::{
         NativeAdmissionProfile, NativeLaunchBinding, NativeLaunchError, NativeLaunchPins,
         NativeTrialReceipt, NativeTrialTracker, NativeTuiPermit,
@@ -17,6 +16,7 @@ use crate::{
     pi_probe::{
         PiProbeIssue, PiProbeOutcome, ProbeCleanup, pin_node, pin_script, resolve_installation,
     },
+    pilot::{Host, Pilot, is_pilot_set},
     sidecar_supervisor::SidecarSupervisor,
 };
 use shinatama_adapter::{
@@ -115,7 +115,7 @@ pub struct PiStartContext<'a> {
     pub proxy_port: NonZeroU16,
     pub ca_file: &'a Path,
     pub selected_set: &'a SetManifest,
-    /// Synced Marionette store; required when the set is the Marionette one.
+    /// Synced Pilot store; required when the set is the Pilot one.
     pub plugins_root: Option<&'a Path>,
     pub thread_id: &'a str,
     /// The thread's Mukade room (ADR-0057): Mukade's plugin kit joins the session to it.
@@ -152,15 +152,15 @@ pub struct PreparedPiStart {
     pub launch: PreparedLaunch,
     pub permit: NativeTuiPermit,
 }
-/// Pi's argv: discovery off, then the selected set (Marionette's `-e` and `--skill`), then a
+/// Pi's argv: discovery off, then the selected set (Pilot's `-e` and `--skill`), then a
 /// talking thread's Mukade extension and Pi's built-in MCP. The chat is only ever added.
-/// The Marionette adapter a Pi session loads: verified in the synced `store`, then mirrored into
+/// The Pilot adapter a Pi session loads: verified in the synced `store`, then mirrored into
 /// Pi's private copy under `home`, as for OpenCode. Whatever the session writes into the tree it
 /// loads (a Python cache beside the muro scripts) stays in the copy; the store is never handed out.
-fn bundled_adapter(store: &Path, home: &Path) -> Result<crate::marionette::Adapter, PiLaunchError> {
-    Marionette::current(store)
+fn bundled_adapter(store: &Path, home: &Path) -> Result<crate::pilot::Adapter, PiLaunchError> {
+    Pilot::current(store)
         .and_then(|release| release.verify(Host::Pi))
-        .and_then(|adapter| adapter.private_copy(&home.join(crate::marionette::PI_COPY)))
+        .and_then(|adapter| adapter.private_copy(&home.join(crate::pilot::PI_COPY)))
         .map_err(|_| PiLaunchError::BundledPlugins)
 }
 /// The session id, when the launch names one, is last: it is only ever added.
@@ -425,14 +425,14 @@ fn prepare(
     {
         return Err(PiLaunchError::ObservationRequired);
     }
-    // Empty set, or exactly Marionette for a real session (never the trial);
+    // Empty set, or exactly Pilot for a real session (never the trial);
     // discovery stays disabled and digests are checked at every launch.
     let bundled = if context.selected_set.is_empty() {
         None
-    } else if is_marionette_set(context.selected_set) && !trial {
+    } else if is_pilot_set(context.selected_set) && !trial {
         let root = context.plugins_root.ok_or(PiLaunchError::BundledPlugins)?;
         let adapter = bundled_adapter(root, context.base.directory())?;
-        let arguments = shinatama_adapter::pi::sets::plan_marionette(Path::new(&adapter.dir_arg()))
+        let arguments = shinatama_adapter::pi::sets::plan_pilot(Path::new(&adapter.dir_arg()))
             .map_err(|_| PiLaunchError::BundledPlugins)?;
         Some(arguments)
     } else {
@@ -872,10 +872,9 @@ fn evidence(descriptor: &AdapterDescriptor) -> Result<FixtureEvidence, PiLaunchE
 #[cfg(test)]
 mod tests {
     #[test]
-    fn a_talking_thread_adds_mukade_after_marionette_and_removes_nothing() {
-        let marionette =
-            shinatama_adapter::pi::sets::plan_marionette(Path::new(r"C:\Data\marionette")).unwrap();
-        let without = session_arguments(Some(marionette.clone()), Vec::new(), None);
+    fn a_talking_thread_adds_mukade_after_pilot_and_removes_nothing() {
+        let pilot = shinatama_adapter::pi::sets::plan_pilot(Path::new(r"C:\Data\mpilot")).unwrap();
+        let without = session_arguments(Some(pilot.clone()), Vec::new(), None);
         let chat: Vec<OsString> = [
             "-e",
             r"C:\Data\i\mukade-kit\pi-extension\mukade-chat.ts",
@@ -884,7 +883,7 @@ mod tests {
         ]
         .map(OsString::from)
         .to_vec();
-        let with = session_arguments(Some(marionette), chat.clone(), None);
+        let with = session_arguments(Some(pilot), chat.clone(), None);
         assert_eq!(with[..without.len()], without[..]);
         assert_eq!(with[without.len()..], chat[..]);
         assert!(
@@ -922,12 +921,11 @@ mod tests {
     }
     /// The terminal host refuses more than `MAX_LAUNCH_ARGUMENTS` (crates/terminal/src/protocol.rs,
     /// 32; the terminal crate depends on this one, so the number is repeated here). The fullest Pi
-    /// launch: Marionette, the talking thread's extension, a chosen model, and the session id; the
+    /// launch: Pilot, the talking thread's extension, a chosen model, and the session id; the
     /// script is the first token after Node.
     #[test]
     fn pi_arguments_stay_within_the_launch_bound_at_the_fullest_launch() {
-        let marionette =
-            shinatama_adapter::pi::sets::plan_marionette(Path::new(r"C:\Data\marionette")).unwrap();
+        let pilot = shinatama_adapter::pi::sets::plan_pilot(Path::new(r"C:\Data\mpilot")).unwrap();
         let chat: Vec<OsString> = [
             "-e",
             r"C:\Data\i\mukade-kit\pi-extension\mukade-chat.ts",
@@ -936,7 +934,7 @@ mod tests {
         ]
         .map(OsString::from)
         .to_vec();
-        let mut fullest = session_arguments(Some(marionette), chat, Some(&new_session_id()));
+        let mut fullest = session_arguments(Some(pilot), chat, Some(&new_session_id()));
         fullest.extend(model_arguments(
             PathBuf::from(r"C:\Data\i\model-provider.mjs"),
             "provider",
@@ -953,8 +951,7 @@ mod tests {
     /// 1.4.0: the interface opens and runs that turn (docs/verification/2026-11-17-opencode-pi-session-id.md).
     #[test]
     fn pi_takes_its_first_message_last() {
-        let marionette =
-            shinatama_adapter::pi::sets::plan_marionette(Path::new(r"C:\Data\marionette")).unwrap();
+        let pilot = shinatama_adapter::pi::sets::plan_pilot(Path::new(r"C:\Data\mpilot")).unwrap();
         let chat: Vec<OsString> = [
             "-e",
             r"C:\Data\i\mukade-kit\pi-extension\mukade-chat.ts",
@@ -964,7 +961,7 @@ mod tests {
         .map(OsString::from)
         .to_vec();
         let mut options = session_arguments(
-            Some(marionette),
+            Some(pilot),
             chat,
             Some("0e8a7129-1f2c-486d-bb80-3f2e8ac8a864"),
         );
@@ -1010,12 +1007,11 @@ mod tests {
             );
         }
     }
-    /// The terminal host refuses more than `MAX_LAUNCH_ARGUMENTS` (32, as above): Marionette, the
+    /// The terminal host refuses more than `MAX_LAUNCH_ARGUMENTS` (32, as above): Pilot, the
     /// talking thread's extension and MCP, the agent's model, the session id and the first message.
     #[test]
     fn the_fullest_launch_stays_within_32_arguments() {
-        let marionette =
-            shinatama_adapter::pi::sets::plan_marionette(Path::new(r"C:\Data\marionette")).unwrap();
+        let pilot = shinatama_adapter::pi::sets::plan_pilot(Path::new(r"C:\Data\mpilot")).unwrap();
         let chat: Vec<OsString> = [
             "-e",
             r"C:\Data\i\mukade-kit\pi-extension\mukade-chat.ts",
@@ -1024,7 +1020,7 @@ mod tests {
         ]
         .map(OsString::from)
         .to_vec();
-        let mut fullest = session_arguments(Some(marionette), chat, Some(&new_session_id()));
+        let mut fullest = session_arguments(Some(pilot), chat, Some(&new_session_id()));
         fullest.extend(model_arguments(
             PathBuf::from(r"C:\Data\i\model-provider.mjs"),
             "provider",
@@ -1091,22 +1087,22 @@ mod tests {
     }
 
     #[test]
-    fn a_cache_written_where_pi_loads_marionette_never_reaches_the_store() {
-        use crate::marionette::{
+    fn a_cache_written_where_pi_loads_pilot_never_reaches_the_store() {
+        use crate::pilot::{
             self,
             tests::{FakeFetch, scratch},
         };
         let home = scratch("pi-copy-home");
-        let store = home.join(marionette::STORE);
-        marionette::sync(&store, &FakeFetch::new("marionette-v0.1.0", "0.1.0")).unwrap();
+        let store = home.join(pilot::STORE);
+        pilot::sync(&store, &FakeFetch::new("mpilot-v0.1.0", "0.1.0")).unwrap();
         for _launch in 0..2 {
             let adapter = bundled_adapter(&store, &home).unwrap();
-            assert!(adapter.dir().starts_with(home.join(marionette::PI_COPY)));
+            assert!(adapter.dir().starts_with(home.join(pilot::PI_COPY)));
             let cache = adapter.dir().join("__pycache__");
             std::fs::create_dir_all(&cache).unwrap();
             std::fs::write(cache.join("core.cpython-313.pyc"), b"bytecode").unwrap();
         }
-        let current = Marionette::current(&store).unwrap();
+        let current = Pilot::current(&store).unwrap();
         for host in Host::ALL {
             current.verify(host).unwrap();
         }
