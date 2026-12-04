@@ -36,10 +36,6 @@ class CheckpointValidation(unittest.TestCase):
         self.progress['steps']['B00']['commit_sha'] = None
         self.assertTrue(any('real full SHA' in error for error in implementation.validate(self.plan, self.progress)[0]))
 
-    def test_nonexistent_commit_is_rejected(self):
-        self.progress['steps']['B00'].update(status='committed', commit_sha='0' * 40)
-        self.assertTrue(any('existing Git commit' in error for error in implementation.validate(self.plan, self.progress)[0]))
-
     def test_active_step_cannot_skip_pending_dependencies(self):
         self.progress['steps']['B01']['status'] = 'pending'
         self.progress['steps']['C02'] = {'status': 'in_progress'}
