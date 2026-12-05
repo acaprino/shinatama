@@ -272,32 +272,61 @@ impl Seen {
     }
 }
 
-/// A stand-in for `xiox observe` that speaks the same lines.
+/// Stand-ins for `xiox observe`, written once, before any test of this binary starts a process.
+///
+/// Linux refuses to run a file that a process holds open for writing ("Text file busy"), and a
+/// child forked by another test thread holds every descriptor of this process until it execs:
+/// a script written while another test spawns a child cannot be run. So every test that starts
+/// a process calls this first, and no fork can meet a script still open for writing.
 #[cfg(unix)]
-fn fake_observer(dir: &Path) -> PathBuf {
+struct Fakes {
+    /// Speaks the same lines as `xiox observe`.
+    observer: PathBuf,
+    /// Fails at once with a line on stderr.
+    failing: PathBuf,
+    /// Says on stderr which Mukade it was given, then fails.
+    echoing: PathBuf,
+}
+
+#[cfg(unix)]
+fn fakes() -> &'static Fakes {
     use std::os::unix::fs::PermissionsExt;
-    let report = REPORT.replace('\'', "'\\''");
-    let script = format!(
-        "#!/bin/sh\n[ \"$1\" = observe ] || exit 2\necho 'Observing' >&2\nprintf '%s\\n' '{STARTED}'\nwhile read line; do\n  case \"$line\" in\n    report) printf '%s\\n' '{report}';;\n    stop) exit 0;;\n  esac\ndone\n"
-    );
-    let program = dir.join("fake-xiox");
-    std::fs::write(&program, script).unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
-    program
+    static FAKES: std::sync::OnceLock<Fakes> = std::sync::OnceLock::new();
+    FAKES.get_or_init(|| {
+        let dir = scratch("fakes");
+        let write = |name: &str, script: String| {
+            let program = dir.join(name);
+            std::fs::write(&program, script).unwrap();
+            std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+            program
+        };
+        let report = REPORT.replace('\'', "'\\''");
+        Fakes {
+            observer: write(
+                "fake-xiox",
+                format!(
+                    "#!/bin/sh\n[ \"$1\" = observe ] || exit 2\necho 'Observing' >&2\nprintf '%s\\n' '{STARTED}'\nwhile read line; do\n  case \"$line\" in\n    report) printf '%s\\n' '{report}';;\n    stop) exit 0;;\n  esac\ndone\n"
+                ),
+            ),
+            failing: write(
+                "failing-xiox",
+                "#!/bin/sh\necho 'error: path not found: /nowhere' >&2\nexit 1\n".into(),
+            ),
+            echoing: write(
+                "echoing-xiox",
+                "#!/bin/sh\necho \"mukade: $XIOX_MUKADE_EXE\" >&2\nexit 1\n".into(),
+            ),
+        }
+    })
 }
 
 #[cfg(unix)]
 #[test]
 fn the_process_reports_on_request_and_stops() {
+    let program = &fakes().observer;
     let dir = scratch("process");
     let seen = Seen::default();
-    let observer = Observer::spawn(
-        &fake_observer(&dir),
-        &dir,
-        Options::default(),
-        seen.listener(),
-    )
-    .unwrap();
+    let observer = Observer::spawn(program, &dir, Options::default(), seen.listener()).unwrap();
     seen.wait_for(
         |update| *update == Update::Line(Change::Started),
         Duration::from_secs(10),
@@ -319,17 +348,10 @@ fn the_process_reports_on_request_and_stops() {
 #[cfg(unix)]
 #[test]
 fn an_observer_that_fails_says_why() {
-    use std::os::unix::fs::PermissionsExt;
+    let program = &fakes().failing;
     let dir = scratch("fails");
-    let program = dir.join("failing-xiox");
-    std::fs::write(
-        &program,
-        "#!/bin/sh\necho 'error: path not found: /nowhere' >&2\nexit 1\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
     let seen = Seen::default();
-    let _observer = Observer::spawn(&program, &dir, Options::default(), seen.listener()).unwrap();
+    let _observer = Observer::spawn(program, &dir, Options::default(), seen.listener()).unwrap();
     let ended = seen.wait_for(|update| *update == Update::Ended, Duration::from_secs(10));
     assert_eq!(
         ended.message.as_deref(),
@@ -340,21 +362,14 @@ fn an_observer_that_fails_says_why() {
 #[cfg(unix)]
 #[test]
 fn the_observer_is_given_shinatamas_mukade() {
-    use std::os::unix::fs::PermissionsExt;
+    let program = &fakes().echoing;
     let dir = scratch("mukade");
-    let program = dir.join("echoing-xiox");
-    std::fs::write(
-        &program,
-        "#!/bin/sh\necho \"mukade: $XIOX_MUKADE_EXE\" >&2\nexit 1\n",
-    )
-    .unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
     let seen = Seen::default();
     let options = Options {
         mukade: Some(PathBuf::from("/app/mukade/mukade")),
         ..Options::default()
     };
-    let _observer = Observer::spawn(&program, &dir, options, seen.listener()).unwrap();
+    let _observer = Observer::spawn(program, &dir, options, seen.listener()).unwrap();
     let ended = seen.wait_for(|update| *update == Update::Ended, Duration::from_secs(10));
     assert_eq!(ended.message.as_deref(), Some("mukade: /app/mukade/mukade"));
 }
@@ -368,6 +383,9 @@ fn the_real_observer_sees_a_new_worktree_and_a_bench_folder() {
         eprintln!("XIOX_TEST_PROGRAM is not set; the real observer was not run.");
         return;
     };
+    // It forks too: not while a stand-in is being written.
+    #[cfg(unix)]
+    fakes();
     let dir = scratch("real");
     let project = dir.join("sampleapp");
     std::fs::create_dir_all(&project).unwrap();

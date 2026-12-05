@@ -138,6 +138,7 @@ impl ProjectStore {
         lock.try_lock().map_err(|error| {
             anyhow::anyhow!("Another window is updating project settings; retry: {error}")
         })?;
+        let _lock = HeldLock(lock);
         let config_path = self.directory.join("projects.json");
         if read_config(&config_path)? != state.original {
             bail!(
@@ -176,6 +177,17 @@ impl ProjectStore {
         state.projects = projects;
         state.original = Some(bytes);
         Ok(project.visible())
+    }
+}
+
+/// A locked file, unlocked when dropped. Closing it is not enough on Unix: a child forked meanwhile
+/// by another thread of the process (to start git or a terminal) holds a copy of the descriptor
+/// until it execs, and the lock lasts as long as any copy. Unlocking releases it for all of them.
+struct HeldLock(File);
+
+impl Drop for HeldLock {
+    fn drop(&mut self) {
+        let _ = self.0.unlock();
     }
 }
 
@@ -564,7 +576,8 @@ mod tests {
         lock.try_lock().unwrap();
         assert!(store.select(&project).is_err());
         assert!(!fixture.config().join("projects.json").exists());
-        drop(lock);
+        // Released as the store releases its own: a child another test forks may still hold the file.
+        drop(HeldLock(lock));
         assert!(store.select(&project).is_ok());
     }
 

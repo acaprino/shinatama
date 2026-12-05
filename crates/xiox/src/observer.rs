@@ -12,6 +12,7 @@ use std::{
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
+        mpsc,
     },
     time::{Duration, Instant},
 };
@@ -114,9 +115,15 @@ impl Observer {
         });
         let last_stderr = Arc::new(Mutex::new(String::new()));
         let drained = Arc::clone(&last_stderr);
+        // Said when stderr has ended: the child's last line is then the one kept. Dropped
+        // unsent if the thread panics, which ends the wait as well.
+        let (stderr_ended, stderr_end) = mpsc::channel::<()>();
         std::thread::Builder::new()
             .name("xiox-observe-stderr".into())
-            .spawn(move || drain(stderr, &drained))?;
+            .spawn(move || {
+                drain(stderr, &drained);
+                let _ = stderr_ended.send(());
+            })?;
         let picture = Arc::clone(&observer.picture);
         let child = Arc::clone(&observer.child);
         let stopping = Arc::clone(&observer.stopping);
@@ -127,6 +134,10 @@ impl Observer {
                 read(stdout, &picture, listener.as_ref());
                 let status = wait(&child, EXIT_WAIT);
                 let message = (!stopping.load(Ordering::Acquire)).then(|| {
+                    // The end of stdout and of the process says nothing of stderr, read on its
+                    // own thread: its last line may still be in the pipe. Its end comes with the
+                    // process's, unless a child of the observer still holds it.
+                    let _ = stderr_end.recv_timeout(EXIT_WAIT);
                     let detail = last_stderr
                         .lock()
                         .map(|line| line.clone())
