@@ -1620,8 +1620,8 @@ dependencies = [
 
 [[package]]
 name = "imago-shell"
-version = "0.0.1"
-source = "git+https://github.com/acaprino/imago?tag=v0.0.1#9d14002cc1663d1e153d787b84e33784cc2bff7d"
+version = "0.0.4"
+source = "git+https://github.com/acaprino/imago?tag=v0.0.4#900401e54437ff763f9eb061584ccaf8ef078ede"
 dependencies = [
  "serde",
  "serde_json",
