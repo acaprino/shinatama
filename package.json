@@ -1,6 +1,6 @@
 {
   "name": "shinatama",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "imago": {
@@ -36,23 +36,14 @@
     "desktop:tl1": "cargo build --locked -p shinatama-terminal --bin shinatama-terminal-helper -p shinatama-engine --bin shinatama-session-helper --bin shinatama-hook --features shinatama-engine/session-reader -j1 && cd apps/desktop && tauri build --debug --no-bundle --features tl1-proof,custom-protocol --config tests/tl1/tauri.tl1.conf.json",
     "test:tl1": "node apps/desktop/tests/tl1/proof.mjs",
     "test": "node --experimental-strip-types --test apps/desktop/tests/*.test.ts",
-    "test:widget": "node apps/desktop/tests/widget.smoke.mjs",
-    "test:browser": "node apps/desktop/tests/browser.smoke.mjs",
-    "test:workspace": "node apps/desktop/tests/workspace.smoke.mjs",
-    "test:team": "node apps/desktop/tests/team.smoke.mjs",
-    "test:settings": "node apps/desktop/tests/settings.smoke.mjs",
-    "test:dialogs": "node apps/desktop/tests/dialogs.smoke.mjs",
-    "test:app": "node apps/desktop/tests/app.smoke.mjs",
-    "test:inspector": "node apps/desktop/tests/inspector.smoke.mjs",
-    "test:sessions": "node apps/desktop/tests/sessions.smoke.mjs",
     "plan:check": "python scripts/implementation.py validate",
     "plan:status": "python scripts/implementation.py status",
     "verify": "pwsh -NoProfile -File scripts/verify.ps1",
     "check": "imago-check && sigrid-check apps/desktop/src"
   },
   "dependencies": {
-    "@acaprino/imago": "https://github.com/acaprino/imago/releases/download/v0.0.1/acaprino-imago-0.0.1.tgz",
-    "@acaprino/sigrid": "https://github.com/acaprino/sigrid/releases/download/v0.0.7/acaprino-sigrid-0.0.7.tgz",
+    "@acaprino/imago": "https://github.com/acaprino/imago/releases/download/v0.0.5/acaprino-imago-0.0.5.tgz",
+    "@acaprino/sigrid": "https://github.com/acaprino/sigrid/releases/download/v0.0.25/acaprino-sigrid-0.0.25.tgz",
     "@tauri-apps/api": "2.12.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"

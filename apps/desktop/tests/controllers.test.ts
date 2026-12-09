@@ -122,7 +122,9 @@ test('the layout of the window follows the person: a tab brought forward takes i
   assert.equal(app.layout.layout.views.length, 2);
   app.layout.reveal('saved-t_two');
   assert.equal(app.layout.activeView()?.id, 'saved-t_two');
-  // A tab the tree says moved to a pane of its own is a split of the layout.
-  const tree = app.layout.tree(view => ({ title: view.id }));
-  assert.equal(tree.kind, 'tabs');
+  // A tab brought forward is the active panel of its group in the dock layout.
+  const dock = app.layout.dock(view => ({ title: view.id }));
+  assert.ok(dock);
+  assert.equal(dock.grid.root.type, 'branch');
+  assert.equal(dock.panels['saved-t_two']?.title, 'saved-t_two');
 });

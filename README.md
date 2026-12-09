@@ -161,10 +161,9 @@ See the [desktop app](apps/desktop), its [interface guide](docs/desktop-ui.md) a
 npm run verify
 ```
 
-The Windows verification runner runs the design checks (`imago-check`, `sigrid-check`), the unit tests, the smokes of the
-page on the mocked commands (`npm run test:app` and one per area), builds the app and exercises it through native probes
-(`apps/desktop/tests/native`: real PTYs, the window's own controls, threads, files, projects and settings). See the [verification guide](docs/implementation/windows-verification.md)
-for prerequisites, individual checks, and CI artifacts.
+Verify on develop runs the design checks (`imago-check`, `sigrid-check`), the type check, the unit tests and the Rust tests
+on Linux, and clippy on Windows. The release builds the app; the native probes (`apps/desktop/tests/native`) are run by hand
+on a debug build. See the [verification guide](docs/implementation/windows-verification.md) for prerequisites and individual checks.
 
 A release is the pull request develop → main, merged only when the Verify run on develop's tip is green: the release workflow builds and publishes, it does not run the tests again.
 

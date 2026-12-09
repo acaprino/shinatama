@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react';
 import { Disclosure, Empty, MarkdownBlocks, Message, Note } from '@acaprino/sigrid/components';
 import { Avatar, Button, Cluster, Column, Heading, Select, Text } from '@acaprino/sigrid/primitives';
-import { Conversation, PromptInput, type WorkspaceTabState } from '@acaprino/sigrid/assemblies';
+import { Conversation, PromptInput } from '@acaprino/sigrid/assemblies';
+import type { TabState } from '../../layout-tree.ts';
 import { useApp, useController } from '../../hooks.ts';
 import {
   chosenRecipient, clockText, eventLine, isUserLine, recipientChoices, sessionLine, visibleEvents, type RoomFilter,
@@ -15,7 +16,7 @@ import {
 const ROOM = '*room*';
 const FILTERS: { value: RoomFilter; label: string }[] = [{ value: 'all', label: 'Everything' }, { value: 'messages', label: 'Messages only' }];
 
-export function ThreadChat({ threadId, state }: { threadId: string; state: WorkspaceTabState }) {
+export function ThreadChat({ threadId, state }: { threadId: string; state: TabState }) {
   const app = useApp();
   const chat = useController(app.chat);
   const threads = useController(app.threads);

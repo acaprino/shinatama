@@ -16,7 +16,7 @@ verify/*/out/
 effectiveness-metrics.json.tmp
 
 
-# assembled by build-release.bat
+# made by .github/scripts/build.mjs
 release/
 
 # Playwright MCP snapshots and screenshots (tool output, never project files)

@@ -9,8 +9,8 @@
   no push, no squash, no rebase (the ruleset on `main`).
 - A push to `develop` builds no program. Started by hand on `develop` (`gh workflow run release.yml --ref develop`, or
   "Run workflow" on GitHub), `.github/workflows/release.yml` (with `release-plan.yml`, `release-desktop.yml` and
-  `release-publish.yml` beside it) builds it with the release build (`build-release.bat` on Windows: the installer
-  of `release\installer\` and one portable zip with all of `release\` in a folder, no program loose), the version
+  `release-publish.yml` beside it) builds it with the release build of the suite (`.github/scripts/build.mjs`, from what
+  `.github/release.json` says, on Windows: the installer of `release\installer\` and one portable zip with all of `release\` in a folder, no program loose), the version
   the files hold and a quick profile (`lto = false`, `codegen-units = 16`: only Shinatama's own crates are compiled and
   linked), and publishes it as the pre-release `dev-<commit>`; the ten newest are kept. It is a program to try, not
   the optimized one.
@@ -27,6 +27,18 @@
   suite.yml`, it moves the pins to their latest releases (the tarball addresses and their lockfile entries, the tag of
   `imago-shell` and its commit), commits them to `develop` and starts the checks `.github/suite.json` names. A lockfile
   is never refreshed by an install on the owner's computer.
+
+## Verify on develop is minimal (the owner's rule, 2026-12-04)
+
+- Verify on develop is minimal in time, resources and cost. `.github/workflows/verify.yml`, the suite's one file, runs
+  `scripts/verify.ps1` in the two jobs of `.github/verify.json`. On `ubuntu-latest`: the plan, the runner's own probes,
+  the Python and TypeScript unit tests, the type check, `imago-check`, `sigrid-check`, `cargo fmt --check` and the Rust tests of every crate that compiles on Linux (all but
+  `shinatama-engine`, the CLI and the desktop; a test that needs Windows is `#[cfg(windows)]`). On `windows-latest`:
+  only `cargo clippy` on the whole workspace, for the code that compiles only there.
+- Nothing heavy runs on develop: no browser, no window, no build of the program. The release builds it, and before the
+  build checks the Windows dependency inventory (`python scripts/dependencies.py check`, in `.github/release.json`).
+  The native probes (`apps/desktop/tests/native`) are run by hand on a debug build: the release exe has no WebView2
+  debugging port. The page smokes on the mocked commands were removed.
 
 ## Where the no-build rules apply (the owner, 2026-11-25)
 

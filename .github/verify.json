@@ -1,0 +1,23 @@
+{
+  "jobs": {
+    "checks": {
+      "runner": "ubuntu-latest",
+      "cargo-workspace": ".",
+      "env": { "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0" },
+      "checks": ["pwsh -NoProfile -File scripts/verify.ps1 -TimeoutMinutes 40"],
+      "artifact": {
+        "name": "verification-linux",
+        "path": [".verification/verification.json", ".verification/logs/*.log"]
+      }
+    },
+    "windows": {
+      "cargo-workspace": ".",
+      "env": { "CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_PROFILE_TEST_DEBUG": "0" },
+      "checks": ["pwsh -NoProfile -File scripts/verify.ps1 -TimeoutMinutes 40"],
+      "artifact": {
+        "name": "verification-windows",
+        "path": [".verification/verification.json", ".verification/logs/*.log"]
+      }
+    }
+  }
+}

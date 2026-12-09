@@ -1,6 +1,6 @@
 // The answers of the browser for the browser tab (controllers/browser.ts): pages that live in this file, with a history, a controller
 // (the person or an agent) and the input they were sent. A test makes an agent's page with `openAgentPage` and says
-// `emit('browser-agent-page', { page, instance })`, as Rust does (smoke: tests/browser.smoke.mjs).
+// `emit('browser-agent-page', { page, instance })`, as Rust does.
 import type { PageInfo } from '../browser-model.ts';
 import type { Answers } from './index.ts';
 

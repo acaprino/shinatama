@@ -674,6 +674,8 @@ pub mod external {
 mod portable_tests {
     use super::*;
 
+    // Windows paths (a drive letter, letters of any case): run on Windows only.
+    #[cfg(windows)]
     #[test]
     fn the_portable_folder_and_its_ancestors_are_not_projects() {
         let root = PathBuf::from(r"D:\Software\Shinatama");

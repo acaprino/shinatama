@@ -1263,7 +1263,8 @@ mod fault_tests {
     }
 }
 
-#[cfg(test)]
+// A storage location exists on Windows only (UnsupportedVolume elsewhere).
+#[cfg(all(test, windows))]
 mod team_tests {
     use super::*;
     use crate::location::LocationRequest;

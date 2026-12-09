@@ -9,7 +9,7 @@ export function runners(app: Shinatama): Record<string, () => void> {
   const { ui, layout, opens } = app;
   const toward = (direction: 'left' | 'right') => () => {
     ui.leaveToWorkspace();
-    const area = document.querySelector('[data-slot="workspace"]');
+    const area = document.querySelector('[data-slot="dock"]');
     const viewport = { width: area?.clientWidth ?? 1200, height: area?.clientHeight ?? 800 };
     const neighbor = layout.neighbor(layout.focusedGroup(), direction, viewport);
     if (neighbor) layout.focus(neighbor);

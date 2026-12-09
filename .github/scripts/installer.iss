@@ -2,7 +2,7 @@
 ; (release\installer\ aside) goes into the install folder, for the current user (no administrator rights: the programs
 ; write their data beside them, which a folder of Program Files would refuse). The uninstaller removes the files it
 ; installed and nothing else, so what a program made beside them (its data, logs, the webview's cache) stays.
-; build-release.bat (step 3) builds it with Inno Setup 6 into release\installer\<App>-<Version>-setup.exe:
+; .github\scripts\build.mjs builds it with Inno Setup 6 into release\installer\<App>-<Version>-setup.exe:
 ;   ISCC /DApp=<name> /DVersion=<x.y.z> /DExe=<main program> /DSource=<release folder> /O<output folder> installer.iss
 
 #ifndef App

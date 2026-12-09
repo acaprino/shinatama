@@ -7,7 +7,7 @@ import { useGlass } from '@acaprino/imago';
 import { Empty } from '@acaprino/sigrid/components';
 import { Badge, Button, Cluster, Column, Cell, Icon, Text } from '@acaprino/sigrid/primitives';
 import { OverviewStrip, Terminal, textExtent, type TerminalBufferView, type TerminalHandle } from '@acaprino/sigrid/terminal';
-import type { WorkspaceTabState } from '@acaprino/sigrid/assemblies';
+import type { TabState } from '../../layout-tree.ts';
 import { useApp, useController } from '../../hooks.ts';
 import { SettingsController } from '../../controllers/settings.ts';
 import { terminalLeavesKey, commandOfKey } from '../../keys.ts';
@@ -34,7 +34,7 @@ function useTick(): [number, () => void] {
   return [tick, () => { if (timer.current === undefined) timer.current = setTimeout(() => { timer.current = undefined; setTick(value => value + 1); }, REDRAW_MS); }];
 }
 
-export function TerminalTab({ id, state }: { id: string; state: WorkspaceTabState }) {
+export function TerminalTab({ id, state }: { id: string; state: TabState }) {
   const app = useApp();
   const terminals = useController(app.terminals);
   useController(app.threads);
@@ -42,7 +42,7 @@ export function TerminalTab({ id, state }: { id: string; state: WorkspaceTabStat
   return session ? <LiveTerminal session={session} state={state} /> : <SavedSession id={id} />;
 }
 
-function LiveTerminal({ session, state }: { session: TerminalSession; state: WorkspaceTabState }) {
+function LiveTerminal({ session, state }: { session: TerminalSession; state: TabState }) {
   const app = useApp();
   const { id, cwd, shell } = session.info;
   const ui = useController(app.ui);

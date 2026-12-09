@@ -125,6 +125,8 @@ mod tests {
         }
     }
 
+    // Windows paths (a drive letter, backslashes): run on Windows only.
+    #[cfg(windows)]
     #[test]
     fn fixed_targets_keep_spaces_and_non_ascii_as_one_path() {
         let directory = Path::new(r"C:\Users\Zoë Ünïcode\AppData\Roaming\npm global");

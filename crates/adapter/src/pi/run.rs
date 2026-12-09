@@ -60,6 +60,8 @@ mod tests {
     use crate::sets::{SET_SCHEMA_VERSION, SetEntry, SetKind, SetManifest};
     use std::path::Path;
 
+    // Windows paths (a drive letter, backslashes): run on Windows only.
+    #[cfg(windows)]
     #[test]
     fn empty_set_disables_discovery_and_adds_nothing() {
         assert_eq!(
