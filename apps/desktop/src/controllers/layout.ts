@@ -1,10 +1,10 @@
 // The layout of the window: the panes and their tabs, the pane the person works in, and the saving of it (one layout for the window,
-// whichever threads are on). The model is `workspace-model.ts` (the saved format, unchanged); `tree()` and `applyTree()` are how
-// Sigrid's `Workspace` reads and changes it. Rust keeps the layout only: no process is restored from it.
-import type { WorkspaceNode } from '@acaprino/sigrid/assemblies';
+// whichever threads are on). The model is `workspace-model.ts` (the saved format, unchanged); `dock()` and `applyDock()` are how
+// Sigrid's `Dock` reads and changes it. Rust keeps the layout only: no process is restored from it.
+import type { SerializedDockview } from '@acaprino/sigrid/dock';
 import { appLog, errorCode, hasHost, invoke, listen, sleep, type Unlisten } from '../api/core.ts';
 import { workspaceApi } from '../api/workspace.ts';
-import { layoutFromTree, layoutToTree, type DescribeView, type PaneTab } from '../layout-tree.ts';
+import { layoutFromDock, layoutToDock, type DescribeView } from '../layout-tree.ts';
 import type { Shinatama } from '../app.ts';
 import { Store } from '../store.ts';
 import {
@@ -159,16 +159,16 @@ export class LayoutController extends Store {
     if (result.ok) this.replace(result.value);
   }
 
-  // --- Sigrid's Workspace ------------------------------------------------------------------------------
+  // --- Sigrid's Dock -----------------------------------------------------------------------------------
 
-  /** The layout as the tree `Workspace` draws; `describe` names each tab. */
-  tree(describe: DescribeView): WorkspaceNode<PaneTab> {
-    return layoutToTree(this.layout, describe);
+  /** The layout as the `SerializedDockview` Sigrid's `Dock` draws; `describe` names each tab. */
+  dock(describe: DescribeView, viewport?: { width: number; height: number }): SerializedDockview | null {
+    return layoutToDock(this.layout, describe, viewport);
   }
 
-  /** The person changed the tree (a tab chosen, moved, closed, a pane divided, a divider moved). */
-  applyTree(tree: WorkspaceNode<PaneTab>): void {
-    const result = layoutFromTree(this.layout, tree);
+  /** The person changed the dock (a tab chosen, moved, closed, a pane divided, a divider moved). */
+  applyDock(dock: SerializedDockview | null, keep?: { focusedGroupId?: string | null; maximizedGroupId?: string | null }): void {
+    const result = layoutFromDock(this.layout, dock, keep);
     if (!result.ok) { this.app.ui.error('That layout change is unavailable. The current workspace was preserved.'); return; }
     this.replace(result.value);
   }
