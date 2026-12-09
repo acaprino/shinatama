@@ -2,10 +2,10 @@
 // interface zoom (the shell's: a picker on `useWindow().setZoom`) and the terminal (font, size, line height, whether it follows the theme).
 // Everything here applies as it changes and is saved a moment later (`SettingsController.setPresentation`).
 import { useEffect, useState } from 'react';
-import { useGlass, useWindow } from '@acaprino/imago';
-import { useCommandPalette } from '@acaprino/sigrid/assemblies';
+import { useGlass, useMotionChoice, useSoundChoice, useWindow } from '@acaprino/imago';
+import { MotionChoice, SoundSettings, useCommandPalette } from '@acaprino/sigrid/assemblies';
 import { SettingRow } from '@acaprino/sigrid/components';
-import { Button, Input, Select, Switch, Text } from '@acaprino/sigrid/primitives';
+import { Button, Input, Select, Separator, Switch, Text } from '@acaprino/sigrid/primitives';
 import { useApp, useController } from '../../hooks.ts';
 import { SettingsController, TERMINAL_FONTS } from '../../controllers/settings.ts';
 
@@ -36,6 +36,8 @@ export function Appearance() {
   const app = useApp();
   const settings = useController(app.settings);
   const [glass, setGlass] = useGlass();
+  const [motion, changeMotion] = useMotionChoice();
+  const [sound, changeSound] = useSoundChoice();
   const window_ = useWindow();
   const palette = useCommandPalette();
   const { presentation } = settings;
@@ -69,6 +71,11 @@ export function Appearance() {
           />
         )}
       />
+      <Separator />
+      <MotionChoice value={motion} onChange={changeMotion} />
+      <Separator />
+      <SoundSettings value={sound} onChange={changeSound} />
+      <Separator />
       <SettingRow
         label="Terminal font"
         description="Local fonts, with a system monospace fallback."
